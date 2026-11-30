@@ -43,6 +43,15 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    id: "test-fields-1",
+    date: "2026-11-30",
+    tags: ["new"],
+    title: "Test fields for your sensor robots",
+    summary:
+      "Try your robot on a real course: line tracks with curves and sharp corners, an obstacle course, a maze, a sumo ring, colour patches and light-and-dark mats. Its IR, ultrasonic, colour and light sensors read what's under and around it, and every field comes with a starter sketch.",
+    cta: { label: "Open my robots", to: "/dashboard" },
+  },
+  {
     id: "new-components-1",
     date: "2026-11-25",
     tags: ["new"],
