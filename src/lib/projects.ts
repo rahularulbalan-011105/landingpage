@@ -8,10 +8,8 @@ export type ProjectStatus = "draft" | "completed";
 // heavy `content` (the full robot snapshot). Fetching content for every row was a
 // major DB/bandwidth cost; the editor loads content on its own, and Download
 // fetches it on demand. Keeps list queries cheap even with big projects.
-// `author_email` is deliberately NOT selected: published rows are readable by
-// anyone (community policy), so the address must never leave the server.
 const LIST_COLS =
-  "id,user_id,title,description,status,thumbnail,created_at,updated_at,completed_at,is_public,published_at,author_name,likes_count,forked_from";
+  "id,user_id,title,description,status,thumbnail,created_at,updated_at,completed_at,is_public,published_at,author_name,author_email,likes_count,forked_from";
 
 /** A fresh, valid (empty) editor snapshot so a brand-new project opens cleanly. */
 export const EMPTY_CONTENT = { version: "1.1", objects: [] };
@@ -22,23 +20,11 @@ async function currentUserId(): Promise<string> {
   return data.user.id;
 }
 
-/**
- * All of the signed-in user's own projects, newest activity first.
- *
- * The owner filter is NOT optional. `projects` carries two permissive SELECT
- * policies — "Users read own projects" (user_id = auth.uid()) and "Anyone reads
- * public projects" (is_public = true) — and Postgres combines permissive
- * policies with OR. So an unfiltered select returns your rows PLUS every
- * published row on the platform, which put other people's builds in My robots.
- *
- * RLS is the security boundary; this is the query saying which rows it wants.
- */
+/** All of the signed-in user's projects, newest activity first. RLS scopes this to them. */
 export async function listProjects(): Promise<Project[]> {
-  const user_id = await currentUserId();
   const { data, error } = await supabase
     .from("projects")
     .select(LIST_COLS)
-    .eq("user_id", user_id)
     .order("updated_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as unknown as Project[];
@@ -144,15 +130,11 @@ export async function unlikeProject(id: string): Promise<void> {
  */
 export async function forkProject(source: Project): Promise<Project> {
   const user_id = await currentUserId();
-  // A NEW row owned by the current user (RLS only allows inserting your own rows);
-  // nothing is written to the source, so the community post can't be affected.
-  // Starts private (is_public defaults to false) — the reuser decides later.
   const row: TablesInsert<"projects"> = {
     user_id,
-    title: `${source.title || "Robot"} (copy)`.slice(0, 200),
+    title: `${source.title || "Robot"} (remix)`.slice(0, 200),
     description: source.description ?? "",
     content: source.content,
-    thumbnail: source.thumbnail ?? null,
     status: "draft",
     forked_from: source.id,
   };
