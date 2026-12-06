@@ -12,8 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initLandingTracker } from "../lib/landing-tracker";
-import { initGoogleAds } from "../lib/google-ads";
-import { LanguageProvider } from "../i18n";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
 
@@ -39,10 +37,7 @@ function NotFoundComponent() {
   );
 }
 
-// `error` is `unknown` in the router's ErrorComponentProps — it is whatever was
-// thrown, not necessarily an Error. Both console.error and reportLovableError
-// take unknown, so nothing here needs it narrowed.
-function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -80,9 +75,11 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
-// Favicons are real files under public/ on purpose. A data: URI renders in a
-// browser tab but is NOT crawlable, so Google falls back to the generic globe
-// in search results. /favicon.ico is the one Google looks for first.
+const FAVICON =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="16" fill="%23FFFFFF" stroke="%23111111" stroke-width="4"/><text x="50%25" y="56%25" text-anchor="middle" dominant-baseline="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="42" fill="%23FF6B35" stroke="%23111111" stroke-width="1.2">C</text></svg>`
+  );
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -90,25 +87,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#FF6B35" },
-      { name: "author", content: "Constructa by AtumX" },
+      { name: "author", content: "Constructa" },
       { property: "og:site_name", content: "Constructa" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Constructa — Build any robot you imagine" },
-      { property: "og:title", content: "Constructa — Build any robot you imagine" },
-      { name: "twitter:title", content: "Constructa — Build any robot you imagine" },
-      { name: "description", content: "Constructa is a browser-based 3D robot workshop for young builders. Build any robot, watch it run, make it battle. By the team behind SUBO." },
-      { property: "og:description", content: "Constructa is a browser-based 3D robot workshop for young builders. Build any robot, watch it run, make it battle. By the team behind SUBO." },
-      { name: "twitter:description", content: "Constructa is a browser-based 3D robot workshop for young builders. Build any robot, watch it run, make it battle." },
-      { property: "og:image", content: "https://constructa-page.atumx.in/og-image.png" },
-      { name: "twitter:image", content: "https://constructa-page.atumx.in/og-image.png" },
+      { title: "Constructa | Build robots from scratch" },
+      { property: "og:title", content: "Constructa | Build robots from scratch" },
+      { name: "twitter:title", content: "Constructa | Build robots from scratch" },
+      { name: "description", content: "CAD, electronics, code and simulation in one browser tab. Build a robot from scratch." },
+      { property: "og:description", content: "CAD, electronics, code and simulation in one browser tab. Build a robot from scratch." },
+      { name: "twitter:description", content: "CAD, electronics, code and simulation in one browser tab." },
+      { property: "og:image", content: "/og-image.png" },
+      { name: "twitter:image", content: "/og-image.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", sizes: "any" },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96.png" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "icon", type: "image/svg+xml", href: FAVICON },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -142,15 +136,12 @@ function RootComponent() {
   // Record a landing page view once per tab-session (client-only).
   useEffect(() => {
     initLandingTracker();
-    initGoogleAds();
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <LanguageProvider>
-          <Outlet />
-          <Toaster />
-        </LanguageProvider>
+        <Outlet />
+        <Toaster />
       </AuthProvider>
     </QueryClientProvider>
   );
