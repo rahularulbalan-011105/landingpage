@@ -1,127 +1,65 @@
+import { ArrowUpRight } from "lucide-react";
 import { useReveal } from "@/hooks/use-reveal";
+import { TrialLink } from "./TrialLink";
 
-// Shared with the dashboard home ("Robots you can build").
-export const STATEMENTS = [
-  {
-    n: "01",
-    image: "/robots/spider.webp",
-    heading: "A six-legged spider that walks.",
-    body: "A servo on every joint, an OLED and an ultrasonic sensor riding on top. Code the gait and watch all six legs find their rhythm with real physics.",
-    tint: "var(--sky)",
-  },
-  {
-    n: "02",
-    image: "/robots/car.webp",
-    heading: "A car that drives on wheels.",
-    body: "Two motors, a chassis, a pair of wheels. Give it eyes and a face, then send it rolling across the floor with a few lines of code.",
-    tint: "#FFD34E",
-  },
-  {
-    n: "03",
-    image: "/robots/gripper.webp",
-    heading: "A scorpion that grabs with claws.",
-    body: "Pointed legs to stand, pincer claws to grab, a curled tail arched overhead. Stack the joints, add the grippers, and pick things up.",
-    tint: "var(--accent)",
-  },
-  {
-    n: "04",
-    image: "/robots/highfive.webp",
-    heading: "A robot that waves hello.",
-    body: "A servo arm that lifts and an OLED that talks back. Tell it to raise a hand and flash “High five!” — your first robot with personality.",
-    tint: "#7BD389",
-  },
-  {
-    n: "05",
-    image: "/robots/duck.webp",
-    heading: "A duck that walks on two legs.",
-    body: "Two legs, four servos and a wobbly sense of balance. Or a six-wheeled rover, a robot dog, a flying frame — the tool doesn't care what you build. Neither do we.",
-    tint: "var(--sky)",
-  },
+// Starter robots from the editor itself, drawn by the editor's own renderer
+// (tools/robot-renders). The descriptions follow the starter-project text in the editor.
+// The first one is the tall feature tile on wide screens.
+const ROBOTS = [
+  { name: "Humanoid robot", about: "18 servos and an IMU. It walks and waves.", image: "/robots/render/humanoid.webp" },
+  { name: "Mars rover", about: "Four mecanum wheels, a robot arm and a camera mast.", image: "/robots/render/mars-rover.webp" },
+  { name: "Robot dog", about: "Twelve servos. It walks and wags its tail.", image: "/robots/render/robot-dog.webp" },
+  { name: "2-wheel robot car", about: "Two motors and wheels. The easiest robot to drive.", image: "/robots/render/2-wheel-chassis.webp" },
+  { name: "Solarvision rover", about: "A screen face and two arms that carry a ball.", image: "/robots/render/solarvision-rover.webp" },
 ];
 
 export function RobotGallery() {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <section className="bg-background pt-40 sm:pt-[160px]">
-      <div className="mx-auto max-w-[1200px] px-6 sm:px-8">
-        <div ref={ref} className="reveal">
-          <span className="comic-tag">🤖 The capabilities</span>
+    // on wide screens the whole section is exactly one screen below the header
+    <section
+      id="robots"
+      className="scroll-mt-[76px] border-t border-wb-line bg-wb-canvas py-12 font-ui text-wb-ink lg:flex lg:h-[max(540px,calc(100svh-76px))] lg:flex-col lg:py-[min(3.2vh,40px)]"
+    >
+      <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+        <div ref={ref} className="reveal text-center">
           <h2
-            className="mt-5 font-display text-foreground font-extrabold"
-            style={{
-              fontSize: "clamp(36px, 5.5vw, 64px)",
-              lineHeight: 1.02,
-              letterSpacing: "-0.02em",
-            }}
+            className="font-brand font-bold text-wb-ink"
+            style={{ fontSize: "clamp(28px, min(3.4vw, 5.6vh), 48px)", lineHeight: 1.1, letterSpacing: "-0.04em" }}
           >
-            Anything that moves.
-            <br />
-            <span className="text-primary">You build it.</span>
+            Robots made in <span className="text-wb-orange">Constructa</span>
           </h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-wb-ink-2 sm:text-[16px]">
+            Open any of these as a starting point, then change it however you like.
+          </p>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 sm:grid-cols-2 gap-8">
-          {STATEMENTS.map((s, i) => (
-            <Statement key={s.n} {...s} wide={i === STATEMENTS.length - 1} />
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-[min(2.6vh,28px)] lg:min-h-0 lg:flex-1 lg:grid-cols-5">
+          {ROBOTS.map((r, i) => (
+            <li key={r.name} className={`lg:min-h-0 ${i === 0 ? "col-span-2 lg:col-span-1" : ""}`}>
+              <TrialLink className="group flex h-full flex-col overflow-hidden rounded-[18px] border border-wb-line bg-white transition-colors duration-300 hover:border-wb-orange focus-visible:border-wb-orange">
+                <span className={`relative block lg:aspect-auto lg:min-h-0 lg:flex-1 ${i === 0 ? "aspect-[4/3]" : "aspect-square"}`}>
+                  <span className="absolute inset-0 flex items-center justify-center p-[6%]">
+                    <img
+                      src={r.image}
+                      alt={r.name}
+                      loading="lazy"
+                      className="max-h-full max-w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transition-none"
+                    />
+                  </span>
+                </span>
+                <span className="flex items-start justify-between gap-2 border-t border-wb-line px-3.5 py-3">
+                  <span className="min-w-0">
+                    <span className="block text-[14.5px] font-bold leading-tight text-wb-ink">{r.name}</span>
+                    <span className="mt-1 block text-[12.5px] leading-snug text-wb-ink-2">{r.about}</span>
+                  </span>
+                  <ArrowUpRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-wb-orange" />
+                </span>
+              </TrialLink>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
-  );
-}
-
-function Statement({
-  n,
-  image,
-  heading,
-  body,
-  wide,
-}: {
-  n: string;
-  image: string;
-  heading: string;
-  body: string;
-  tint: string;
-  wide: boolean;
-}) {
-  const ref = useReveal<HTMLDivElement>();
-  return (
-    <div
-      ref={ref}
-      className={[
-        "reveal comic-outline bg-white overflow-hidden flex flex-col transition-transform duration-200 ease-out-soft hover:-translate-y-1",
-        wide ? "sm:col-span-2" : "",
-      ].join(" ")}
-    >
-      {/* Robot render banner */}
-      <div className="relative border-b-[3px] border-ink bg-white">
-        <img
-          src={image}
-          alt={heading}
-          loading="lazy"
-          className={[
-            "w-full object-contain",
-            wide ? "h-[300px] sm:h-[340px]" : "h-[240px]",
-          ].join(" ")}
-        />
-        <span
-          className="absolute top-3 left-3 rounded-full border-[3px] border-ink bg-white px-3 py-1 font-display text-[13px] font-bold text-ink"
-        >
-          {n} / 05
-        </span>
-      </div>
-      {/* Copy */}
-      <div className="p-8 flex flex-col">
-        <h3
-          className="font-display text-foreground font-extrabold tracking-tight"
-          style={{ fontSize: "clamp(24px, 3vw, 34px)", lineHeight: 1.08 }}
-        >
-          {heading}
-        </h3>
-        <p className="mt-3 text-[16px] text-text-secondary leading-relaxed font-medium max-w-[640px]">
-          {body}
-        </p>
-      </div>
-    </div>
   );
 }

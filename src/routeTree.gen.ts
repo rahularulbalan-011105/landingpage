@@ -12,8 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DashboardPreviewRouteImport } from './routes/dashboard-preview'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as HeroRenderRouteImport } from './routes/hero-render'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PartsRenderRouteImport } from './routes/parts-render'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -37,14 +40,29 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardPreviewRoute = DashboardPreviewRouteImport.update({
+  id: '/dashboard-preview',
+  path: '/dashboard-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HeroRenderRoute = HeroRenderRouteImport.update({
+  id: '/hero-render',
+  path: '/hero-render',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartsRenderRoute = PartsRenderRouteImport.update({
+  id: '/parts-render',
+  path: '/parts-render',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -87,8 +105,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/hero-render': typeof HeroRenderRoute
   '/login': typeof LoginRoute
+  '/parts-render': typeof PartsRenderRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -101,8 +122,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/hero-render': typeof HeroRenderRoute
   '/login': typeof LoginRoute
+  '/parts-render': typeof PartsRenderRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -116,8 +140,11 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/community': typeof CommunityRoute
   '/dashboard': typeof DashboardRoute
+  '/dashboard-preview': typeof DashboardPreviewRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/hero-render': typeof HeroRenderRoute
   '/login': typeof LoginRoute
+  '/parts-render': typeof PartsRenderRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
@@ -132,8 +159,11 @@ export interface FileRouteTypes {
     | '/'
     | '/community'
     | '/dashboard'
+    | '/dashboard-preview'
     | '/forgot-password'
+    | '/hero-render'
     | '/login'
+    | '/parts-render'
     | '/privacy'
     | '/reset-password'
     | '/signup'
@@ -146,8 +176,11 @@ export interface FileRouteTypes {
     | '/'
     | '/community'
     | '/dashboard'
+    | '/dashboard-preview'
     | '/forgot-password'
+    | '/hero-render'
     | '/login'
+    | '/parts-render'
     | '/privacy'
     | '/reset-password'
     | '/signup'
@@ -160,8 +193,11 @@ export interface FileRouteTypes {
     | '/'
     | '/community'
     | '/dashboard'
+    | '/dashboard-preview'
     | '/forgot-password'
+    | '/hero-render'
     | '/login'
+    | '/parts-render'
     | '/privacy'
     | '/reset-password'
     | '/signup'
@@ -175,8 +211,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CommunityRoute: typeof CommunityRoute
   DashboardRoute: typeof DashboardRoute
+  DashboardPreviewRoute: typeof DashboardPreviewRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  HeroRenderRoute: typeof HeroRenderRoute
   LoginRoute: typeof LoginRoute
+  PartsRenderRoute: typeof PartsRenderRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
@@ -209,6 +248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard-preview': {
+      id: '/dashboard-preview'
+      path: '/dashboard-preview'
+      fullPath: '/dashboard-preview'
+      preLoaderRoute: typeof DashboardPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -216,11 +262,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hero-render': {
+      id: '/hero-render'
+      path: '/hero-render'
+      fullPath: '/hero-render'
+      preLoaderRoute: typeof HeroRenderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parts-render': {
+      id: '/parts-render'
+      path: '/parts-render'
+      fullPath: '/parts-render'
+      preLoaderRoute: typeof PartsRenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -279,8 +339,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CommunityRoute: CommunityRoute,
   DashboardRoute: DashboardRoute,
+  DashboardPreviewRoute: DashboardPreviewRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  HeroRenderRoute: HeroRenderRoute,
   LoginRoute: LoginRoute,
+  PartsRenderRoute: PartsRenderRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
