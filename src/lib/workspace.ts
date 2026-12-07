@@ -1,8 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
+import { EDITOR_ORIGIN } from "@/lib/editorOrigin";
 
 /** Origin of the Constructa 3D editor (the actual project workspace). */
-export const EDITOR_ORIGIN =
-  (import.meta.env.VITE_EDITOR_ORIGIN as string | undefined) || "https://constructa.atumx.in";
+export { EDITOR_ORIGIN };
 
 /**
  * Build the URL that opens the editor on a specific project.

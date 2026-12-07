@@ -6,15 +6,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
+import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [{ title: "Create your account | Constructa" }] }),
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { next?: string; redirect?: string; reuse?: string } => ({
+    // `next`: an editor page to go back to after signing up (see editorReturn).
+    next: typeof search.next === "string" ? search.next : undefined,
+    // Sent by Community; passed through untouched, as before.
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+    reuse: typeof search.reuse === "string" ? search.reuse : undefined,
+  }),
   component: SignupPage,
 });
 
 function SignupPage() {
   const { signUp, user, loading } = useAuth();
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
+  const editorNext = safeEditorNext(next);
+  // Signed in: back to the editor page that sent us here, else the dashboard.
+  const goOn = () => {
+    if (editorNext) void returnToEditor(editorNext);
+    else navigate({ to: "/dashboard", replace: true });
+  };
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,10 +42,10 @@ function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  // Already signed in → straight to the dashboard.
+  // Already signed in → straight on.
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/dashboard", replace: true });
-  }, [loading, user, navigate]);
+    if (!loading && user) goOn();
+  }, [loading, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function validate(): string | null {
     if (!name.trim()) return "Please tell us your name.";
@@ -51,7 +68,7 @@ function SignupPage() {
 
     if (error) return setError(error);
     if (needsConfirmation) return setDone(true);
-    navigate({ to: "/dashboard", replace: true });
+    goOn();
   }
 
   if (done) {
@@ -65,6 +82,7 @@ function SignupPage() {
           </p>
           <Link
             to="/login"
+            search={editorNext ? { next: editorNext } : {}}
             className="comic-btn mt-2 inline-flex items-center justify-center bg-primary px-5 py-2.5 text-sm font-bold text-white"
           >
             Go to login
@@ -81,7 +99,7 @@ function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-primary hover:underline">
+          <Link to="/login" search={editorNext ? { next: editorNext } : {}} className="font-bold text-primary hover:underline">
             Log in
           </Link>
         </>

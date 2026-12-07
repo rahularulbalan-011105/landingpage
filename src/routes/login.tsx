@@ -5,11 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/loaders";
 import { Field, PasswordInput } from "./signup";
 import { useAuth } from "@/lib/auth";
+import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Log in | Constructa" }] }),
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; next?: string } => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+    // `next`: an editor page to go back to after logging in (see editorReturn).
+    next: typeof search.next === "string" ? search.next : undefined,
   }),
   component: LoginPage,
 });
@@ -17,7 +20,8 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { signIn, user, loading } = useAuth();
   const navigate = useNavigate();
-  const { redirect } = Route.useSearch();
+  const { redirect, next } = Route.useSearch();
+  const editorNext = safeEditorNext(next);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,6 +34,7 @@ function LoginPage() {
   // A dest with a query (e.g. /dashboard?highlight=…) can't go through the typed
   // router navigate, so fall back to a plain navigation for those.
   const go = (d: string) => {
+    if (editorNext) return void returnToEditor(editorNext);
     if (d.includes("?")) window.location.href = d;
     else navigate({ to: d, replace: true });
   };
@@ -58,7 +63,7 @@ function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link to="/signup" className="font-bold text-primary hover:underline">
+          <Link to="/signup" search={editorNext ? { next: editorNext } : {}} className="font-bold text-primary hover:underline">
             Create an account
           </Link>
         </>
