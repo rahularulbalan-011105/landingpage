@@ -1,201 +1,183 @@
-import type { CSSProperties } from "react";
+import { Check, Lock } from "lucide-react";
 import { SectionHead } from "./SectionHead";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { useT } from "@/i18n";
 
-/** What's new: the next release, v2.0 Robot Battles, as one wide teaser, plus a way into the full log. */
+/**
+ * Release timeline: v1.0 launch, v1.1 (current) and a locked v2.0 teaser.
+ * Release contents mirror the editor's shipped features; v2.0 is hinted, never named.
+ */
+
+type Release = {
+  version: string;
+  name: string;
+  date: string;
+  status: "Launched" | "Live now";
+  summary: string;
+  items: string[];
+};
+
+const RELEASES: Release[] = [
+  {
+    version: "v1.0",
+    name: "Constructa launch",
+    date: "Sept 2026",
+    status: "Launched",
+    summary: "The whole workshop in your browser: design, wire, code and simulate.",
+    items: [
+      "3D CAD: shapes, combine and cut, extrude, slice, import STL and GLB",
+      "Electronics library: Arduino Uno, SUBO, servos, motors and 8 sensors",
+      "Drag-and-drop wiring, colour-coded pin to pin",
+      "Arduino C++ editor with error hints, plus Block Coding",
+      "Drive wheeled robots in the simulator",
+      "7 ready-made robots, share links and STL export",
+    ],
+  },
+  {
+    version: "v1.1",
+    name: "Real Physics",
+    date: "Oct 2026",
+    status: "Live now",
+    summary: "Walking robots now run on a real physics engine, 240 times a second.",
+    items: [
+      "Real joints, torque and ground contact for legged robots",
+      "Servo models (SG90, MG90S, MG996R, DS3218) that heat up and drain the battery",
+      "Read the IMU, encoders and battery from your code",
+      "walk() and turn(): your robot finds its own gait",
+      "Terrain: slopes, stairs, rocks and gaps on Earth, Moon, Mars or in zero-g",
+      "Live debug view: centre of mass, contact forces, servo temperature",
+    ],
+  },
+];
 
 export function WhatsNew() {
-  const t = useT();
-  const w = t.whatsNew;
   return (
     <section id="whats-new" className="scroll-mt-20 bg-wb-canvas pt-28 font-ui text-wb-ink sm:pt-36">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-        <SectionHead eyebrow={w.eyebrow} title={w.title} aside={w.aside} />
-        <div className="mt-12">
-          <TeaserCard />
+        <SectionHead
+          eyebrow="What's new"
+          title="Constructa keeps getting better."
+          aside="Every update ships free, straight to your browser. Here's where we've been and what's next."
+        />
+
+        {/* rail */}
+        <div aria-hidden className="relative mt-14 hidden lg:block">
+          <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-wb-line" />
+          <div className="absolute left-0 top-1/2 h-[2px] w-[58%] -translate-y-1/2 rounded-full bg-wb-orange" />
+          <div className="relative grid grid-cols-3">
+            {["v1.0", "v1.1", "v2.0"].map((v, i) => (
+              <span
+                key={v}
+                className={[
+                  "relative mx-7 h-3.5 w-3.5 rounded-full border-2",
+                  i < 2 ? "border-wb-orange bg-wb-orange" : "border-wb-ink-3 bg-white",
+                  i === 1 ? "ring-4 ring-wb-orange/20" : "",
+                ].join(" ")}
+              />
+            ))}
+          </div>
         </div>
-        <Link
-          to="/updates"
-          className="group mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
-        >
-          {t.updates.seeAll}
-          <ArrowRight aria-hidden className="h-4 w-4 text-wb-orange transition-transform group-hover:translate-x-0.5" />
-        </Link>
+
+        <ol className="mt-8 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-5">
+          {RELEASES.map((r) => (
+            <li key={r.version}>
+              <ReleaseCard {...r} />
+            </li>
+          ))}
+          <li>
+            <TeaserCard />
+          </li>
+        </ol>
       </div>
     </section>
   );
 }
 
-type BotProps = { className?: string; style?: CSSProperties };
-type Pt = [number, number];
-
-/** Armour plate tapering from width w1 at a to w2 at b: limbs read as machined parts, not tubes. */
-function taper([x1, y1]: Pt, [x2, y2]: Pt, w1: number, w2: number) {
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  const nx = -(y2 - y1) / len;
-  const ny = (x2 - x1) / len;
-  const p = (x: number, y: number, w: number, s: number) => `${(x + nx * w * s).toFixed(1)},${(y + ny * w * s).toFixed(1)}`;
-  return [p(x1, y1, w1 / 2, 1), p(x2, y2, w2 / 2, 1), p(x2, y2, w2 / 2, -1), p(x1, y1, w1 / 2, -1)].join(" ");
-}
-
-/** Lean rifleman mech in a forward firing stance, rifle shouldered, aiming right. */
-function GunnerBot({ className, style }: BotProps) {
+function ReleaseCard({ version, name, date, status, summary, items }: Release) {
+  const live = status === "Live now";
   return (
-    <svg viewBox="0 0 142 178" className={className} style={style}>
-      <g fill="#000">
-        {/* back arm (behind body) */}
-        <polygon points={taper([56, 42], [74, 64], 10, 8)} />
-        <polygon points={taper([74, 64], [106, 51], 8, 7)} />
-        {/* legs */}
-        <polygon points={taper([64, 90], [50, 124], 14, 10)} />
-        <polygon points="44,118 56,116 58,128 46,130" />
-        <polygon points={taper([50, 124], [42, 166], 11, 7)} />
-        <polygon points="32,166 54,165 58,174 28,174" />
-        <polygon points={taper([80, 90], [94, 122], 15, 10)} />
-        <polygon points="90,114 101,118 98,129 88,126" />
-        <polygon points={taper([94, 122], [102, 166], 11, 7)} />
-        <polygon points="94,165 114,166 120,174 92,174" />
-        {/* core */}
-        <polygon points="58,82 86,82 88,94 56,94" />
-        <polygon points="64,70 82,70 80,84 66,84" />
-        <polygon points="52,36 86,33 91,45 82,71 63,73 55,60 49,46" />
-        <polygon points="44,40 52,37 53,63 45,58" />
-        <polygon points="67,28 75,28 74,36 66,36" />
-        <polygon points="63,15 75,11 83,17 81,28 69,31 62,24" />
-        {/* rifle */}
-        <polygon points="62,52 76,47 78,56 66,61" />
-        <polygon points="76,45 122,41 123,50 78,54" />
-        <polygon points="122,43.5 141,42.5 141,46 122,47" />
-        <polygon points="93,50 100,50 98,63 91,62" />
-        <polygon points="88,39 106,38 106,42 88,43" />
-        {/* front arm + pauldron */}
-        <polygon points={taper([84, 40], [80, 60], 10, 8)} />
-        <polygon points={taper([80, 60], [90, 53], 8, 7)} />
-        <polygon points="76,31 94,33 97,45 82,47" />
-      </g>
-      <polygon points="71,19.5 82,18 82,20.5 71,21.5" fill="#fff" />
-    </svg>
-  );
-}
-
-/** Hook-toothed saw blade around (cx, cy), with a hub hole cut out (evenodd). */
-function sawPath(cx: number, cy: number, r: number, teeth: number) {
-  const pts: string[] = [];
-  const at = (a: number, rad: number) => `${(cx + Math.cos(a) * rad).toFixed(1)},${(cy + Math.sin(a) * rad).toFixed(1)}`;
-  for (let i = 0; i < teeth; i++) {
-    const step = (Math.PI * 2) / teeth;
-    pts.push(at(i * step, r - 5), at((i + 0.8) * step, r));
-  }
-  const h = r * 0.22;
-  return `M${pts.join(" L")} Z M${cx + h},${cy} A${h},${h} 0 1 0 ${cx - h},${cy} A${h},${h} 0 1 0 ${cx + h},${cy} Z`;
-}
-
-/** Heavy brawler mech, hunched, low guard, buzz saw cocked high to swing (drawn facing right). */
-function SawBot({ className, style }: BotProps) {
-  return (
-    <svg viewBox="0 0 158 178" className={className} style={style}>
-      <g fill="#000">
-        {/* guard arm (behind body) */}
-        <polygon points={taper([54, 42], [62, 66], 12, 10)} />
-        <polygon points={taper([62, 66], [84, 60], 10, 9)} />
-        <polygon points="82,54 92,55 92,66 82,66" />
-        {/* legs */}
-        <polygon points={taper([68, 96], [52, 128], 17, 12)} />
-        <polygon points="44,120 58,118 60,132 46,134" />
-        <polygon points={taper([52, 128], [46, 168], 14, 9)} />
-        <polygon points="32,167 58,166 62,174 28,174" />
-        <polygon points={taper([90, 96], [106, 126], 17, 12)} />
-        <polygon points="102,116 115,121 111,134 99,130" />
-        <polygon points={taper([106, 126], [112, 168], 14, 9)} />
-        <polygon points="102,167 126,167 132,174 100,174" />
-        {/* core */}
-        <polygon points="62,88 96,88 98,99 60,99" />
-        <polygon points="68,74 90,73 88,90 70,90" />
-        <polygon points="52,32 92,29 101,43 94,75 66,79 54,64 45,44" />
-        <polygon points="40,30 58,27 59,45 41,48" />
-        <polygon points="71,25 84,22 91,29 89,40 75,42 68,34" />
-        {/* saw arm */}
-        <polygon points={taper([98, 40], [120, 52], 13, 10)} />
-        <polygon points="116,46 126,50 124,60 114,56" />
-        <polygon points={taper([121, 53], [128, 34], 11, 9)} />
-        <polygon points={taper([128, 36], [131, 26], 7, 7)} />
-        <polygon points="88,25 107,29 109,45 92,47" />
-        <path d={sawPath(132, 25, 23, 14)} fillRule="evenodd" />
-      </g>
-      <polygon points="78,31.5 89,29.5 89,32 78,33.5" fill="#fff" />
-    </svg>
-  );
-}
-
-/** v2.0 Robot Battles: copy on the left, a gunner and a saw-bot squaring up on an arena floor on the right. */
-function TeaserCard() {
-  const w = useT().whatsNew;
-  // Solid black cut-outs with a cool rim light; the stage glow behind them does the rest.
-  const silhouette = "drop-shadow(0 0 1px rgba(255,255,255,0.55)) drop-shadow(0 0 10px rgba(190,220,255,0.18))";
-  return (
-    <article className="relative grid overflow-hidden rounded-[24px] bg-[#0C100E] text-white ring-1 ring-white/10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="relative z-10 flex flex-col p-6 sm:p-8 lg:p-10">
-        <div className="flex items-center gap-2.5">
-          <span className="rounded-[8px] bg-white px-2 py-0.5 font-key text-[12px] font-medium text-wb-ink">v2.0</span>
-          <span className="font-key text-[12px] text-white/55">{w.date}</span>
-          <span className="ms-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 px-2.5 py-0.5 text-[11.5px] font-semibold text-white/85">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-            {w.comingSoon}
-          </span>
-        </div>
-
-        <h3
-          className="mt-6 font-brand font-bold"
-          style={{ fontSize: "clamp(32px, 3.6vw, 52px)", lineHeight: 1.02, letterSpacing: "-0.045em" }}
+    <article
+      className={[
+        "flex h-full flex-col rounded-[20px] p-6 sm:p-7",
+        live ? "wb-panel ring-2 ring-wb-orange" : "border border-wb-line bg-wb-bench",
+      ].join(" ")}
+    >
+      <div className="flex items-center gap-2.5">
+        <span className="rounded-[8px] bg-wb-ink px-2 py-0.5 font-key text-[12px] font-medium text-white">{version}</span>
+        <span className="font-key text-[12px] text-wb-ink-3">{date}</span>
+        <span
+          className={[
+            "ml-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold",
+            live ? "bg-[#FFF0E9] text-wb-orange" : "bg-white text-wb-ink-2",
+          ].join(" ")}
         >
-          {w.name}
-        </h3>
-        <p className="mt-3 max-w-[28em] text-[15.5px] leading-[1.6] text-white/70">
-          {w.desc}
-        </p>
-        <p className="mt-5 font-brand text-[18px] font-bold leading-snug" style={{ letterSpacing: "-0.03em" }}>
-          {w.kicker}
-        </p>
+          {live && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-wb-orange" />}
+          {status}
+        </span>
+      </div>
+      <h3 className="mt-5 font-brand text-[26px] font-bold leading-tight text-wb-ink" style={{ letterSpacing: "-0.04em" }}>
+        {name}
+      </h3>
+      <p className="mt-2 text-[14.5px] leading-[1.6] text-wb-ink-2">{summary}</p>
+      <ul className="mt-5 space-y-2.5 border-t border-wb-line pt-5">
+        {items.map((it) => (
+          <li key={it} className="flex gap-2.5 text-[14px] leading-[1.5] text-wb-ink-2">
+            <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-wb-axis" strokeWidth={3} />
+            {it}
+          </li>
+        ))}
+      </ul>
+    </article>
+  );
+}
 
-        <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6 lg:mt-auto">
-          <a
-            href="#cta"
-            className="inline-flex h-12 items-center rounded-[12px] bg-wb-orange px-5 text-[15px] font-semibold text-white transition-[filter] hover:brightness-110"
-          >
-            {w.notify}
-          </a>
-        </div>
+/** v2.0: shown, never named. Two silhouettes face off across a charged line. */
+function TeaserCard() {
+  const silhouette = "brightness(0) invert(1)";
+  return (
+    <article className="relative flex h-full min-h-[460px] flex-col overflow-hidden rounded-[20px] bg-wb-ink p-6 text-white sm:p-7">
+      <div className="relative z-10 flex items-center gap-2.5">
+        <span className="rounded-[8px] bg-white px-2 py-0.5 font-key text-[12px] font-medium text-wb-ink">v2.0</span>
+        <span className="font-key text-[12px] text-white/55">Dec 2026</span>
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-white/80">
+          <Lock className="h-3 w-3" strokeWidth={2.5} />
+          Coming soon
+        </span>
       </div>
 
-      {/* arena: perspective grid floor, backlight, face-off */}
-      <div aria-hidden className="relative min-h-[260px] sm:min-h-[300px] lg:min-h-[420px]">
+      <h3 className="relative z-10 mt-5 flex items-center gap-2 font-brand text-[26px] font-bold leading-tight" style={{ letterSpacing: "-0.04em" }}>
+        <span className="sr-only">Name revealed at launch</span>
+        <span aria-hidden className="inline-block h-[0.85em] w-[7.5em] rounded-[4px] bg-white/85" />
+      </h3>
+
+      {/* face-off */}
+      <div aria-hidden className="relative z-0 my-6 flex flex-1 items-end justify-between px-2">
         <div
-          className="absolute inset-0"
-          style={{ background: "radial-gradient(55% 60% at 50% 58%, rgba(214,232,255,0.42), rgba(214,232,255,0.12) 40%, transparent 72%)" }}
+          className="absolute inset-x-0 bottom-3 h-px"
+          style={{ backgroundImage: "linear-gradient(90deg, transparent, rgba(255,255,255,0.18) 20%, rgba(255,255,255,0.18) 80%, transparent)" }}
         />
-        <div className="absolute inset-x-0 bottom-0 h-[46%] overflow-hidden [perspective:260px]">
-          <div
-            className="absolute -inset-x-1/2 bottom-0 h-[220%] origin-bottom [transform:rotateX(62deg)]"
-            style={{
-              backgroundImage:
-                "linear-gradient(rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.22) 1px, transparent 1px)",
-              backgroundSize: "32px 32px",
-              maskImage: "linear-gradient(to top, black 30%, transparent 95%)",
-              WebkitMaskImage: "linear-gradient(to top, black 30%, transparent 95%)",
-            }}
-          />
-        </div>
-        <div className="absolute inset-x-[8%] top-[54%] h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-
-        <div className="absolute inset-x-0 bottom-[12%] flex items-end justify-center gap-3 px-4 lg:gap-6">
-          <GunnerBot className="h-[150px] w-auto lg:h-[230px]" style={{ filter: silhouette }} />
-          <span className="mb-16 font-key text-[11px] font-semibold tracking-[0.3em] text-white/70 lg:mb-24 lg:text-[13px]">VS</span>
-          <SawBot className="h-[150px] w-auto -scale-x-100 lg:h-[230px]" style={{ filter: silhouette }} />
-        </div>
-        <div className="absolute inset-x-[18%] bottom-[12%] h-3 rounded-[50%] bg-black/70 blur-md" />
+        <img src="/robots/cut/spider.png" alt="" className="h-[112px] w-auto opacity-25" style={{ filter: `${silhouette} blur(1.5px)` }} />
+        <span className="mx-3 mb-12 h-[3px] flex-1 animate-pulse rounded-full bg-gradient-to-r from-wb-orange/10 via-wb-orange to-wb-orange/10 shadow-[0_0_14px_2px_rgba(255,107,53,0.55)]" />
+        <img
+          src="/robots/cut/gripper.png"
+          alt=""
+          className="h-[112px] w-auto -scale-x-100 opacity-25"
+          style={{ filter: `${silhouette} blur(1.5px)` }}
+        />
       </div>
+
+      <div className="relative z-10 space-y-1.5 border-t border-white/10 pt-5">
+        <p className="font-brand text-[19px] font-bold leading-snug" style={{ letterSpacing: "-0.03em" }}>
+          Your robot has only ever met the floor.
+        </p>
+        <p className="text-[15px] text-white/70">Soon, it meets your friend's. Build it well. You'll find out why.</p>
+      </div>
+      <a
+        href="https://discord.gg/cgmQqgQbH"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="relative z-10 mt-6 inline-flex h-11 w-fit items-center rounded-[12px] border border-white/20 px-4 text-[14px] font-semibold text-white transition-colors hover:border-wb-orange hover:text-wb-orange"
+      >
+        Get news on Discord
+      </a>
     </article>
   );
 }
