@@ -1,138 +1,79 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, X } from "lucide-react";
-import { LATEST } from "@/data/updates";
-import { ctrack } from "@/lib/landing-tracker";
-import { useT } from "@/i18n";
-
-const DISMISS_KEY = "constructa-update-dismissed";
+import { ArrowRight, Settings, X } from "lucide-react";
 
 /**
- * Slim announcement strip above the nav for the newest update (src/data/updates.ts), linking to /updates.
- * Client-only: whether it shows depends on the visitor's dismissal and clock, so it mounts closed and
- * slides open, which keeps server and client markup identical. Dismissal is per update id, so the next
- * release brings it back. `collapsed` folds it away once the page scrolls.
+ * To announce something new, edit these lines. Give each announcement a new `id`
+ * so it shows again to people who closed the previous one. Set it to null to hide the bar.
  */
-export function UpdateBar({ collapsed }: { collapsed: boolean }) {
-  const t = useT();
-  const u = t.updates;
-  const [open, setOpen] = useState(false);
+const UPDATE: { id: string; text: string; link: string; href: string } | null = {
+  id: "sensor-test-fields",
+  text: "Test fields for your sensor robots",
+  link: "See what's new",
+  href: "/updates",
+};
+
+const HEIGHT = 44;
+const KEY = "constructa_update_closed";
+
+/** A thin news strip above the header. It folds away once the visitor starts scrolling. */
+export function UpdateBar({ scrolled }: { scrolled: boolean }) {
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
-    let dismissed: string | null = null;
     try {
-      dismissed = localStorage.getItem(DISMISS_KEY);
+      setClosed(localStorage.getItem(KEY) === UPDATE?.id);
     } catch {
-      /* storage blocked: just show it */
+      /* storage blocked: just show the bar */
     }
-    if (dismissed === LATEST.id) return;
-    setOpen(true);
   }, []);
 
-  const dismiss = () => {
-    setOpen(false);
+  const open = !!UPDATE && !closed && !scrolled;
+
+  // lets the page below make room while the bar is showing
+  useEffect(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--update-bar", `${open ? HEIGHT : 0}px`);
+    return () => {
+      root.removeProperty("--update-bar");
+    };
+  }, [open]);
+
+  if (!UPDATE || closed) return null;
+
+  const close = () => {
+    setClosed(true);
     try {
-      localStorage.setItem(DISMISS_KEY, LATEST.id);
+      localStorage.setItem(KEY, UPDATE.id);
     } catch {
-      /* private mode: it'll be back next visit */
+      /* not remembered, which is fine */
     }
   };
 
-  const upcoming = !!LATEST.upcoming;
-
   return (
     <div
-      className={[
-        "grid transition-[grid-template-rows] duration-500 ease-out-soft",
-        open && !collapsed ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
-      ].join(" ")}
-      aria-hidden={!open || collapsed}
-      inert={!open || collapsed}
+      className={["overflow-hidden bg-wb-bench transition-[height,visibility] duration-300", open ? "visible border-b border-wb-line" : "invisible"].join(" ")}
+      style={{ height: open ? HEIGHT : 0 }}
     >
-      <div className="overflow-hidden">
-        <div className="relative border-b border-wb-line bg-wb-bench">
-          <Link
-            to="/updates"
-            onClick={() =>
-              ctrack("cta_click", undefined, { where: "update_bar", update: LATEST.id })
-            }
-            className="group mx-auto flex h-9 max-w-[1320px] items-center justify-center gap-2.5 ps-5 pe-12 text-[13px] text-wb-ink-2 sm:px-12"
-          >
-            <span className={open ? "upd-gear-roll inline-flex" : "inline-flex opacity-0"}>
-              <Gear className="h-4 w-4 shrink-0 transition-transform duration-700 ease-out-soft group-hover:rotate-[180deg]" />
-            </span>
-            {/* version + status read as one quiet mono label: "v2.0 | COMING SOON" */}
-            <span className="inline-flex shrink-0 items-center gap-2 font-key text-[11px]">
-              {/* UI font, not mono: JetBrains Mono's dotted zero reads as "v2.ø" at this size */}
-              {LATEST.version && (
-                <span className="font-ui text-[13px] font-semibold text-wb-ink">
-                  {LATEST.version}
-                </span>
-              )}
-              {LATEST.version && (
-                <span aria-hidden className="hidden h-3 w-px bg-wb-ink-3/40 sm:block" />
-              )}
-              <span className="hidden uppercase tracking-[0.12em] text-wb-ink-3 sm:inline">
-                {upcoming ? t.whatsNew.comingSoon : u.new}
-              </span>
-            </span>
-            <span className="truncate font-semibold text-wb-ink">{LATEST.title}</span>
-            <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-wb-orange">
-              <span className="hidden sm:inline">{u.seeWhatsNew}</span>
-              <ArrowRight
-                aria-hidden
-                className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100"
-              />
-            </span>
-          </Link>
-          <button
-            type="button"
-            onClick={dismiss}
-            aria-label={u.dismiss}
-            className="absolute end-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-wb-ink-3 transition-colors hover:bg-white hover:text-wb-ink sm:end-4"
-          >
-            <X aria-hidden className="h-3.5 w-3.5" />
-          </button>
-        </div>
+      <div className="relative flex h-[44px] items-center justify-center gap-2.5 px-12 text-[13px] sm:gap-3 sm:text-[14.5px]">
+        <Settings aria-hidden className="hidden h-[18px] w-[18px] shrink-0 fill-[#F5C518] text-wb-ink sm:block" strokeWidth={1.6} />
+        <span className="font-key text-[11px] font-semibold uppercase tracking-[0.14em] text-wb-ink-3 sm:text-[12px]">New</span>
+        <span className="truncate font-semibold text-wb-ink">{UPDATE.text}</span>
+        <a
+          href={UPDATE.href}
+          className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-wb-orange hover:underline"
+        >
+          <span className="hidden sm:inline">{UPDATE.link}</span>
+          <ArrowRight aria-label={UPDATE.link} className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </a>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close this update"
+          className="absolute right-3 flex h-8 w-8 items-center justify-center rounded-full text-wb-ink-2 transition-colors hover:bg-white hover:text-wb-ink sm:right-6"
+        >
+          <X className="h-[18px] w-[18px]" />
+        </button>
       </div>
     </div>
-  );
-}
-
-/** Spur gear from the parts box: motor yellow with an ink outline, so it reads as a physics part. */
-function Gear({ className }: { className?: string }) {
-  const teeth = 8;
-  const pts: string[] = [];
-  for (let i = 0; i < teeth; i++) {
-    const a = (i / teeth) * Math.PI * 2;
-    const step = (Math.PI * 2) / teeth;
-    for (const [da, r] of [
-      [-0.3, 6.2],
-      [-0.17, 8],
-      [0.17, 8],
-      [0.3, 6.2],
-    ] as const) {
-      const ang = a + da * step * 1.6;
-      pts.push(`${(10 + Math.cos(ang) * r).toFixed(2)},${(10 + Math.sin(ang) * r).toFixed(2)}`);
-    }
-  }
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden className={className}>
-      <polygon
-        points={pts.join(" ")}
-        fill="var(--part-yellow)"
-        stroke="var(--wb-ink)"
-        strokeWidth="1.1"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="10"
-        cy="10"
-        r="2.2"
-        fill="var(--wb-bench)"
-        stroke="var(--wb-ink)"
-        strokeWidth="1.1"
-      />
-    </svg>
   );
 }

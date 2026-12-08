@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import type * as T from "three";
-import { stageQuality } from "@/lib/stage-quality";
 
 export type StagePhase = "loading" | "assembling" | "assembled" | "floating" | "rebuilding";
 export type RobotModel = "crawler" | "arm" | "humanoid";
@@ -673,15 +672,6 @@ type PartState = {
   heavy: boolean;
   radius: number;
   delay: number;
-  /** Collision box in the part's own frame (before its scale), and its mass. */
-  boxC: T.Vector3;
-  boxH: T.Vector3;
-  mass: number;
-  /** This frame's oriented box in robot space: centre, unit axes, half extents. */
-  c: T.Vector3;
-  ax: [T.Vector3, T.Vector3, T.Vector3];
-  h: [number, number, number];
-  bound: number;
 };
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -704,11 +694,6 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
     let raf = 0;
     let teardown = () => {};
 
-    const quality = stageQuality();
-    // No usable GPU path: skip the 3D entirely rather than ship a slideshow.
-    // The hero copy is designed to stand on its own (same as the no-WebGL case).
-    if (!quality.enabled) return;
-
     (async () => {
       const THREE = await import("three");
       const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
@@ -717,16 +702,15 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
 
       let renderer: T.WebGLRenderer;
       try {
-        renderer = new THREE.WebGLRenderer({ antialias: quality.antialias, alpha: true, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
       } catch {
         return; // no WebGL: the copy still stands on its own
       }
-      renderer.setPixelRatio(quality.dpr);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
-      renderer.shadowMap.enabled = quality.shadows;
-      // Soft (PCF) shadows cost noticeably more per pixel; keep them for the top tier only.
-      renderer.shadowMap.type = quality.tier === "high" ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const canvas = renderer.domElement;
       canvas.style.display = "block";
       canvas.style.touchAction = "pan-y";
@@ -741,8 +725,8 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
       scene.add(new THREE.HemisphereLight(0xffffff, 0xdde6e1, 1.9));
       const sun = new THREE.DirectionalLight(0xffffff, 2.4);
       sun.position.set(14, 30, 12);
-      sun.castShadow = quality.shadows;
-      if (quality.shadows) sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(2048, 2048);
       Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, far: 80 });
       sun.shadow.radius = 4;
       sun.shadow.bias = -0.0006;
@@ -821,41 +805,10 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
         floatCentre.set(0, frameSize.y * 0.55 + 1.5, 0);
         floatBounds.set(frameSize.x * 0.5 + 1.5, frameSize.y * 0.45 + 2, frameSize.z * 0.38 + 1.5);
 
-        root.updateMatrixWorld(true);
-        const inv = new THREE.Matrix4();
-        const rel = new THREE.Matrix4();
-        const meshBox = new THREE.Box3();
         states = parts.map((obj, i) => {
           box.setFromObject(obj);
           const size = box.getSize(tmpV);
-          // tight box around the part's meshes, measured in the part's own frame
-          inv.copy(obj.matrixWorld).invert();
-          const local = new THREE.Box3();
-          obj.traverse((o) => {
-            const g = (o as T.Mesh).isMesh ? (o as T.Mesh).geometry : null;
-            if (!g) return;
-            if (!g.boundingBox) g.computeBoundingBox();
-            local.union(meshBox.copy(g.boundingBox!).applyMatrix4(rel.multiplyMatrices(inv, o.matrixWorld)));
-          });
-          // re-centre the part on its geometry so it tumbles in place instead of
-          // swinging around a far-off pivot (e.g. the arm's twin links sit on the root origin)
-          const shift = local.getCenter(new THREE.Vector3());
-          if ((obj as T.Mesh).isMesh) (obj as T.Mesh).geometry.translate(-shift.x, -shift.y, -shift.z);
-          for (const ch of obj.children) ch.position.sub(shift);
-          obj.position.add(shift.clone().multiply(obj.scale).applyQuaternion(obj.quaternion));
-          obj.updateMatrixWorld(true);
-          const boxC = new THREE.Vector3();
-          const boxH = local.getSize(new THREE.Vector3()).multiplyScalar(0.5).max(new THREE.Vector3(0.08, 0.08, 0.08));
-          const sc = obj.scale;
-          const mass = Math.max(0.4, 8 * boxH.x * sc.x * boxH.y * sc.y * boxH.z * sc.z);
           return {
-            boxC,
-            boxH,
-            mass: i === 0 ? mass * 25 : mass, // the centrepiece barely budges when hit
-            c: new THREE.Vector3(),
-            ax: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()],
-            h: [0, 0, 0],
-            bound: 0,
             obj,
             homeP: obj.position.clone(),
             homeQ: obj.quaternion.clone(),
@@ -929,62 +882,8 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
             s.anchor.copy(s.homeP).add(new THREE.Vector3(0, Math.min(2.5, span * 0.08), 0));
           }
         }
-        relaxAnchors();
         setPhase("floating");
       }
-
-      /**
-       * Spread the exploded-view resting spots so no two parts' tumbling reach overlaps.
-       * Otherwise neighbours keep getting tethered into each other and never settle.
-       */
-      function relaxAnchors() {
-        for (const s of states) updateBox(s);
-        const heavy = states[0];
-        // how far each part can reach from its origin, whichever way it tumbles
-        const reach = states.map((s) => s.bound + 0.15);
-        const hc = heavy.c.clone().sub(heavy.obj.position).add(heavy.anchor);
-        const d = new THREE.Vector3();
-        const q = new THREE.Vector3();
-        for (let iter = 0; iter < 80; iter++) {
-          let moved = false;
-          for (let i = 1; i < states.length; i++) {
-            const a = states[i];
-            // keep clear of the centrepiece's box
-            d.copy(a.anchor).sub(hc);
-            q.copy(hc);
-            for (let k = 0; k < 3; k++) {
-              const t = clamp(d.dot(heavy.ax[k]), -heavy.h[k], heavy.h[k]);
-              q.addScaledVector(heavy.ax[k], t);
-            }
-            d.copy(a.anchor).sub(q);
-            let len = d.length();
-            if (len < reach[i]) {
-              if (len < 1e-4) {
-                d.copy(a.anchor).sub(hc).setY(0.3);
-                len = d.length() || 1;
-              }
-              a.anchor.addScaledVector(d, (reach[i] - len) / len);
-              moved = true;
-            }
-            for (let j = i + 1; j < states.length; j++) {
-              const b = states[j];
-              d.copy(b.anchor).sub(a.anchor);
-              const min = reach[i] + reach[j];
-              len = d.length();
-              if (len >= min) continue;
-              if (len < 1e-4) {
-                d.set(rand(-1, 1), rand(0, 1), rand(-1, 1));
-                len = d.length();
-              }
-              d.multiplyScalar((min - len) / len / 2);
-              a.anchor.sub(d);
-              b.anchor.add(d);
-              moved = true;
-            }
-          }
-          for (let i = 1; i < states.length; i++) clampAnchor(states[i]);
-          if (!moved) break;
-        }      }
 
       const raycaster = new THREE.Raycaster();
       const ndc = new THREE.Vector2();
@@ -1184,120 +1083,6 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
       let elapsed = 0;
       let shown = false;
 
-      // ── Collisions: every part is an oriented box; overlapping boxes push apart and bounce ──
-      const RESTITUTION = 0.75;
-      const HARD_HIT = 1.5; // closing speed below which contacts don't bounce
-      const satN = new THREE.Vector3();
-      const satL = new THREE.Vector3();
-      const satD = new THREE.Vector3();
-      const relV = new THREE.Vector3();
-      const kick = new THREE.Vector3();
-      const crossAxes = Array.from({ length: 9 }, () => new THREE.Vector3());
-
-      function updateBox(s: PartState) {
-        const o = s.obj;
-        o.updateMatrix();
-        const e = o.matrix.elements;
-        for (let k = 0; k < 3; k++) {
-          const len = s.ax[k].set(e[k * 4], e[k * 4 + 1], e[k * 4 + 2]).length();
-          s.ax[k].divideScalar(len || 1);
-          s.h[k] = s.boxH.getComponent(k) * len;
-        }
-        s.c.copy(s.boxC).applyMatrix4(o.matrix);
-        s.bound = Math.hypot(s.h[0], s.h[1], s.h[2]);
-      }
-
-      const extent = (s: PartState, L: T.Vector3) =>
-        s.h[0] * Math.abs(s.ax[0].dot(L)) + s.h[1] * Math.abs(s.ax[1].dot(L)) + s.h[2] * Math.abs(s.ax[2].dot(L));
-
-      /** Separating-axis test. Returns penetration depth (≤0 when apart); satN points from a to b. */
-      function overlap(a: PartState, b: PartState) {
-        satD.copy(b.c).sub(a.c);
-        let best = Infinity;
-        const test = (axis: T.Vector3, bias: number) => {
-          const len = axis.length();
-          if (len < 1e-5) return true;
-          satL.copy(axis).divideScalar(len);
-          const dist = satD.dot(satL);
-          const o = extent(a, satL) + extent(b, satL) - Math.abs(dist);
-          if (o <= 0) return false;
-          if (o * bias < best) {
-            best = o * bias;
-            satN.copy(satL).multiplyScalar(dist < 0 ? -1 : 1);
-          }
-          return true;
-        };
-        for (let k = 0; k < 3; k++) if (!test(a.ax[k], 1) || !test(b.ax[k], 1)) return 0;
-        // edge-edge axes; slightly penalised so faces win ties and contacts stay steady
-        for (let i = 0; i < 3; i++)
-          for (let j = 0; j < 3; j++) if (!test(crossAxes[i * 3 + j].crossVectors(a.ax[i], b.ax[j]), 1.08)) return 0;
-        return best;
-      }
-
-      function collide() {
-        const held = drag?.mode === "grab" ? drag.part : undefined;
-        const invMass = (s: PartState) => (s === held ? 0 : 1 / s.mass);
-        for (let iter = 0; iter < 3; iter++) {
-          for (const s of states) updateBox(s);
-          // the floor: lift the lowest corner back onto the grid and bounce
-          for (const s of states) {
-            if (s === held) continue;
-            const low = s.c.y - (s.h[0] * Math.abs(s.ax[0].y) + s.h[1] * Math.abs(s.ax[1].y) + s.h[2] * Math.abs(s.ax[2].y));
-            if (low < 0.05) {
-              s.obj.position.y += 0.05 - low;
-              s.c.y += 0.05 - low;
-              if (s.vel.y < 0) s.vel.y = -s.vel.y * 0.5;
-            }
-          }
-          for (let i = 0; i < states.length; i++) {
-            const a = states[i];
-            for (let j = i + 1; j < states.length; j++) {
-              const b = states[j];
-              if (a.c.distanceToSquared(b.c) > (a.bound + b.bound) ** 2) continue;
-              const depth = overlap(a, b);
-              if (depth <= 0) continue;              const ia = invMass(a);
-              const ib = invMass(b);
-              const sum = ia + ib;
-              if (sum === 0) continue;
-              // push apart along the contact normal, lighter part moving more
-              const push = depth / sum;
-              a.obj.position.addScaledVector(satN, -push * ia);
-              b.obj.position.addScaledVector(satN, push * ib);
-              a.c.addScaledVector(satN, -push * ia);
-              b.c.addScaledVector(satN, push * ib);
-              // settle their resting spots apart too, so the tethers don't drag them back together
-              if (!a.heavy) a.anchor.addScaledVector(satN, -push * ia * 0.4);
-              if (!b.heavy) b.anchor.addScaledVector(satN, push * ib * 0.4);
-              // bounce: reflect the closing velocity
-              const vn = relV.copy(b.vel).sub(a.vel).dot(satN);
-              if (vn < 0) {
-                // real hits bounce; slow brushes just stop, so resting neighbours don't buzz
-                const hard = vn < -HARD_HIT;
-                const jImp = (-(1 + (hard ? RESTITUTION : 0)) * vn) / sum;
-                a.vel.addScaledVector(satN, -jImp * ia);
-                b.vel.addScaledVector(satN, jImp * ib);
-                if (hard) {
-                  // a glancing hit sets them tumbling
-                  kick.crossVectors(satN, relV).multiplyScalar(0.12);
-                  if (ia && !a.heavy) a.spin.addScaledVector(kick, -1);
-                  if (ib && !b.heavy) b.spin.addScaledVector(kick, 1);
-                }
-              }
-              // contact friction: sliding and spinning bleed off while touching
-              if (ia) {
-                a.vel.multiplyScalar(0.97);
-                a.spin.multiplyScalar(0.95);
-              }
-              if (ib) {
-                b.vel.multiplyScalar(0.97);
-                b.spin.multiplyScalar(0.95);
-              }
-            }
-          }
-        }
-        for (const s of states) if (s !== held && !s.heavy) clampAnchor(s);
-      }
-
       function frame() {
         raf = requestAnimationFrame(frame);
         const rawDt = clock.getDelta();
@@ -1349,6 +1134,10 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
             if (sx < -leftLim) s.vel.addScaledVector(screenRight, (-leftLim - sx) * 8 * dt);
             const sz = rel.dot(towardCam);
             if (sz > nearLim) s.vel.addScaledVector(towardCam, -(sz - nearLim) * 8 * dt);
+            if (p.y < s.radius + 0.2) {
+              p.y = s.radius + 0.2;
+              s.vel.y = Math.abs(s.vel.y) * 0.5;
+            }
             const spinLen = s.spin.length();
             if (spinLen > 0.0001) {
               axis.copy(s.spin).divideScalar(spinLen);
@@ -1358,7 +1147,25 @@ export function RobotStage({ className, model, rebuildKey, onPhase }: Props) {
             s.spin.multiplyScalar(Math.pow(0.75, dt));
             if (spinLen < (s.heavy ? 0.06 : 0.2)) s.spin.multiplyScalar(1.02);
           });
-          collide();
+          // parts nudge each other instead of passing through
+          for (let i = 0; i < states.length; i++) {
+            for (let j = i + 1; j < states.length; j++) {
+              const a = states[i];
+              const b = states[j];
+              // a sphere is a poor stand-in for a big flat body, so it doesn't collide
+              if (a.heavy || b.heavy) continue;
+              const d = tmpV.copy(b.obj.position).sub(a.obj.position);
+              const min = a.radius + b.radius;
+              const len = d.length();
+              if (len > 0 && len < min) {
+                d.multiplyScalar((min - len) / len / 2);
+                a.obj.position.sub(d);
+                b.obj.position.add(d);
+                a.vel.addScaledVector(d, -1.5);
+                b.vel.addScaledVector(d, 1.5);
+              }
+            }
+          }
         }
 
         renderer.render(scene, camera);
