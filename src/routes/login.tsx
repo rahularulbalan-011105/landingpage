@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { GoogleSignIn } from "@/components/auth/GoogleButton";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/loaders";
 import { Field, PasswordInput } from "./signup";
@@ -10,9 +11,9 @@ import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [{ title: "Log in | Constructa" }] }),
   validateSearch: (search: Record<string, unknown>): { redirect?: string; next?: string } => ({
-    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
-    // `next`: an editor page to go back to after logging in (see editorReturn).
+    // `next`: an editor page to go back to afterwards (see editorReturn).
     next: typeof search.next === "string" ? search.next : undefined,
+    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
   }),
   component: LoginPage,
 });
@@ -63,12 +64,13 @@ function LoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link to="/signup" search={editorNext ? { next: editorNext } : {}} className="font-bold text-primary hover:underline">
+          <Link to="/signup" search={editorNext ? { next: editorNext } : { redirect }} className="font-bold text-primary hover:underline">
             Create an account
           </Link>
         </>
       }
     >
+      <GoogleSignIn redirectPath={editorNext ? `/login?next=${encodeURIComponent(editorNext)}` : dest} disabled={submitting} />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <Field label="Email" htmlFor="email">
           <Input
@@ -92,6 +94,13 @@ function LoginPage() {
             autoComplete="current-password"
             disabled={submitting}
           />
+          <Link
+            to="/forgot-password"
+            search={email.trim() ? { email: email.trim() } : {}}
+            className="self-end text-xs font-bold text-primary hover:underline"
+          >
+            Forgot password?
+          </Link>
         </Field>
 
         {error && (

@@ -9,7 +9,7 @@ const UPDATE: { id: string; text: string; link: string; href: string } | null = 
   id: "sensor-test-fields",
   text: "Test fields for your sensor robots",
   link: "See what's new",
-  href: "https://discord.gg/cgmQqgQbH",
+  href: "/updates",
 };
 
 const HEIGHT = 44;
@@ -60,8 +60,6 @@ export function UpdateBar({ scrolled }: { scrolled: boolean }) {
         <span className="truncate font-semibold text-wb-ink">{UPDATE.text}</span>
         <a
           href={UPDATE.href}
-          target="_blank"
-          rel="noopener noreferrer"
           className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-wb-orange hover:underline"
         >
           <span className="hidden sm:inline">{UPDATE.link}</span>
