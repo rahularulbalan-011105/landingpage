@@ -1,9 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
-import { EDITOR_ORIGIN } from "@/lib/editorOrigin";
 import { ctrack, editorHandoffParams } from "@/lib/landing-tracker";
 
 /** Origin of the Constructa 3D editor (the actual project workspace). */
-export { EDITOR_ORIGIN };
+export const EDITOR_ORIGIN =
+  (import.meta.env.VITE_EDITOR_ORIGIN as string | undefined) || "https://constructa.atumx.in";
 
 /**
  * Build the URL that opens the editor on a specific project.
