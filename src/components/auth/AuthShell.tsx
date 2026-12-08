@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/constructa-logo.png";
+import logo from "@/assets/constructa-logo-mark.webp";
 
 /** Branded, comic-theme wrapper shared by the login + signup screens. */
 export function AuthShell({
@@ -26,7 +26,11 @@ export function AuthShell({
           src={logo}
           alt="Constructa"
           className="h-[64px] w-auto object-contain -rotate-3 transition-transform duration-200 ease-out-soft group-hover:rotate-0 group-hover:scale-105"
-        />      </Link>
+        />
+        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-text-tertiary">
+          by AtumX
+        </span>
+      </Link>
 
       <div className="w-full max-w-[420px] comic-outline bg-background p-7 sm:p-8">
         <span className="comic-tag mb-4">Workshop access</span>
