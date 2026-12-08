@@ -2,8 +2,8 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useNewRobot } from "@/components/dashboard2/WorkshopBar";
 import { RequireAuth } from "@/components/auth/RequireAuth";
-import { useAuth, displayName } from "@/lib/auth";
 import {
   WorkshopDashboard,
   type FloorRobot,
@@ -12,7 +12,6 @@ import {
 import {
   listProjects,
   getProject,
-  createProject,
   updateProject,
   deleteProject,
   markComplete,
@@ -96,7 +95,6 @@ async function copyLink(url: string, ok: string) {
 function Dashboard() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { user, signOut } = useAuth();
   // Refetch on focus: a rename made in the editor (another tab) shows up as soon
   // as the user comes back, instead of after the 60s stale window.
   const { data: projects, isError: projectsFailed } = useQuery({
@@ -127,14 +125,7 @@ function Dashboard() {
     [projects],
   );
 
-  const createMut = useMutation({
-    mutationFn: () => createProject(),
-    onSuccess: (p) => {
-      refreshMine();
-      navigate({ to: "/project/$id", params: { id: p.id } });
-    },
-    onError: () => toast.error("Couldn't create the project. Please try again."),
-  });
+  const newRobot = useNewRobot();
 
   const actionMut = useMutation({
     mutationFn: async ({ id, action }: { id: string; action: RobotAction }) => {
@@ -186,15 +177,11 @@ function Dashboard() {
 
   return (
     <WorkshopDashboard
-      name={displayName(user)}
       robots={robots}
-      onNew={() => createMut.mutate()}
+      onNew={() => newRobot.mutate()}
       onOpen={(id) => navigate({ to: "/project/$id", params: { id } })}
       onAction={(id, action) => actionMut.mutate({ id, action })}
       onRename={(id, title) => renameMut.mutate({ id, title })}
-      onSignOut={() => {
-        void signOut().then(() => navigate({ to: "/" }));
-      }}
     />
   );
 }

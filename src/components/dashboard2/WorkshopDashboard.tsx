@@ -1,16 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   Check,
   CheckCircle2,
-  ChevronDown,
-  Copy,
   Download,
   Globe2,
-  Heart,
   Link2,
-  LogOut,
-  MessageCircle,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -18,8 +12,8 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import logo from "@/assets/constructa-logo.webp";
 import { ServoBot } from "./ServoBot";
+import { WorkshopBar } from "./WorkshopBar";
 import { IconAction, isUntitled } from "./community-ui";
 
 /**
@@ -43,21 +37,17 @@ export type RenameHandler = (id: string, title: string) => void;
 
 
 export function WorkshopDashboard({
-  name,
   robots,
   onNew,
   onOpen,
   onAction,
   onRename,
-  onSignOut,
 }: {
-  name: string;
   robots: FloorRobot[];
   onNew: () => void;
   onOpen: (id: string) => void;
   onAction: (id: string, action: RobotAction) => void;
   onRename: RenameHandler;
-  onSignOut: () => void;
 }) {
   const empty = robots.length === 0;
   const [naming, setNaming] = useState<FloorRobot | null>(null);
@@ -76,7 +66,7 @@ export function WorkshopDashboard({
         <div className="wb-floor" />
       </div>
 
-      <FloatingBar name={name} onNew={onNew} onSignOut={onSignOut} />
+      <WorkshopBar active="robots" />
 
       <main className="relative mx-auto max-w-[920px] px-4 pb-24 pt-28 sm:px-8 sm:pt-32">
         {empty ? (
@@ -414,91 +404,6 @@ function Cube({ done }: { done: boolean }) {
         <path d="M68 24 L40 38 L40 70 L68 56 Z" fill={r} />
       </svg>
     </span>
-  );
-}
-
-// ── Top: the editor's floating pill ──────────────────────────────────────────
-
-function FloatingBar({
-  name,
-  onNew,
-  onSignOut,
-}: {
-  name: string;
-  onNew: () => void;
-  onSignOut: () => void;
-}) {
-  const [menu, setMenu] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setMenu(false);
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, [menu]);
-
-  return (
-    <div className="fixed inset-x-0 top-4 z-40 flex justify-center px-3">
-      <div className="flex items-center gap-1 rounded-full border border-wb-line bg-white/95 p-1.5 shadow-[0_12px_30px_-16px_rgba(28,36,33,0.4)] backdrop-blur">
-        <Link to="/" aria-label="Constructa home" className="px-2">
-          <img src={logo} alt="" className="h-7 w-auto" />
-        </Link>
-        <span className="mx-1 h-5 w-px bg-wb-line" />
-        <span aria-current="page" className="whitespace-nowrap rounded-full bg-wb-ink px-3 py-1.5 text-[13.5px] font-semibold text-white">
-          My robots
-        </span>
-        <Link
-          to="/community"
-          className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
-        >
-          Community
-        </Link>
-        <Link
-          to="/tutorials"
-          className="whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
-        >
-          Tutorials
-        </Link>
-        <span className="mx-1 h-5 w-px bg-wb-line" />
-        <button
-          type="button"
-          onClick={onNew}
-          aria-label="New robot"
-          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-wb-orange px-2.5 text-[13px] font-semibold text-white hover:brightness-105 sm:px-3"
-        >
-          <Plus className="h-4 w-4" strokeWidth={2.5} />
-          <span className="hidden sm:inline">New robot</span>
-        </button>
-        <div ref={ref} className="relative">
-          <button
-            type="button"
-            aria-label="Account"
-            aria-expanded={menu}
-            onClick={() => setMenu((m) => !m)}
-            className="flex h-8 items-center gap-0.5 rounded-full pl-0.5 pr-1 hover:bg-wb-bench"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-wb-bench text-[11px] font-bold text-wb-ink">{name.slice(0, 2).toUpperCase()}</span>
-            <ChevronDown className="h-3 w-3 text-wb-ink-3" />
-          </button>
-          {menu && (
-            <div className="absolute right-0 top-11 w-56 rounded-[14px] border border-wb-line bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(28,36,33,0.35)]">
-              <p className="px-3 pb-2 pt-1.5 text-[13px] font-semibold">{name}</p>
-              <a href="https://discord.gg/QzEJ4Vrgn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-[13.5px] text-wb-ink-2 hover:bg-wb-bench">
-                <MessageCircle className="h-4 w-4" /> Discord community
-              </a>
-              <div className="my-1 h-px bg-wb-line" />
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-[13.5px] text-wb-ink-2 hover:bg-wb-bench"
-              >
-                <LogOut className="h-4 w-4" /> Log out
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }
 

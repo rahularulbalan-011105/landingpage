@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { ctrack, setTrackedEmail, signupAttribution } from "@/lib/landing-tracker";
+import { rememberAccount } from "@/lib/account-marker";
 import { reportSignupConversion } from "@/lib/google-ads";
 
 type AuthResult = { error: string | null };
@@ -123,6 +124,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sub.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (user) rememberAccount();
+  }, [user]);
 
   const value = useMemo<AuthContextValue>(
     () => ({

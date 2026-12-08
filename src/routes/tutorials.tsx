@@ -1,8 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { LogOut, Play, Youtube } from "lucide-react";
-import logo from "@/assets/constructa-logo.webp";
-import { useAuth, displayName } from "@/lib/auth";
+import { Play, Youtube } from "lucide-react";
+import { WorkshopBar } from "@/components/dashboard2/WorkshopBar";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import tutorials from "@/data/tutorials.json";
 
@@ -25,7 +24,6 @@ export const Route = createFileRoute("/tutorials")({
 });
 
 function TutorialsPage() {
-  const { user, signOut } = useAuth();
   const [playing, setPlaying] = useState<Tutorial | null>(null);
   const videos: Tutorial[] = tutorials.videos;
 
@@ -35,7 +33,7 @@ function TutorialsPage() {
         <div className="wb-floor" />
       </div>
 
-      <TutorialsBar name={user ? displayName(user) : null} onSignOut={() => void signOut()} />
+      <WorkshopBar active="tutorials" />
 
       <main className="relative mx-auto max-w-[920px] px-4 pb-24 pt-28 sm:px-8 sm:pt-32">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -103,55 +101,6 @@ function TutorialsPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-
-/** The same floating pill as the dashboard and community pages, with Tutorials active. */
-function TutorialsBar({ name, onSignOut }: { name: string | null; onSignOut: () => void }) {
-  const tab = "whitespace-nowrap rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink";
-  return (
-    <div className="fixed inset-x-0 top-4 z-40 flex justify-center px-3">
-      <div className="flex items-center gap-1 rounded-full border border-wb-line bg-white/95 p-1.5 shadow-[0_12px_30px_-16px_rgba(28,36,33,0.4)] backdrop-blur">
-        <Link to="/" aria-label="Constructa home" className="px-2">
-          <img src={logo} alt="" className="h-7 w-auto" />
-        </Link>
-        <span className="mx-1 h-5 w-px bg-wb-line" />
-        {name && (
-          <Link to="/dashboard" className={tab}>
-            My robots
-          </Link>
-        )}
-        <Link to="/community" className={tab}>
-          Community
-        </Link>
-        <span aria-current="page" className="whitespace-nowrap rounded-full bg-wb-ink px-3 py-1.5 text-[13.5px] font-semibold text-white">
-          Tutorials
-        </span>
-        <span className="mx-1 h-5 w-px bg-wb-line" />
-        {name ? (
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-wb-ink-2 hover:bg-wb-bench hover:text-wb-ink"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign out</span>
-          </button>
-        ) : (
-          <>
-            <Link to="/login" className={tab}>
-              Log in
-            </Link>
-            <Link
-              to="/signup"
-              className="inline-flex h-8 items-center rounded-full bg-wb-orange px-3 text-[13px] font-semibold text-white hover:brightness-105"
-            >
-              Sign up
-            </Link>
-          </>
-        )}
-      </div>
     </div>
   );
 }
