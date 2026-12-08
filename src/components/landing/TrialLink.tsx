@@ -1,5 +1,7 @@
 import { useEffect, useState, type AnchorHTMLAttributes } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Link } from "@tanstack/react-router";
+import { useHasAccount } from "@/hooks/use-has-account";
 import { EDITOR_ORIGIN } from "@/lib/editorOrigin";
 import { ctrack, withEditorHandoff } from "@/lib/landing-tracker";
 import { ROBOTS } from "./robots";
@@ -21,10 +23,21 @@ export function presetUrl(preset: string, base = TRIAL_URL): string {
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">;
 
-/** Opens one robot in the editor, carrying the visitor id and where they came from. */
+/**
+ * Opens one robot in the editor, carrying the visitor id and where they came from.
+ * The trial ends by asking for an account, so people who have one go to the dashboard.
+ */
 export function RobotLink({ children, preset, onClick, ...props }: Props & { preset: string }) {
+  const hasAccount = useHasAccount();
   const [href, setHref] = useState(() => presetUrl(preset));
   useEffect(() => setHref(withEditorHandoff(presetUrl(preset))), [preset]);
+  if (hasAccount) {
+    return (
+      <Link {...props} to="/dashboard" onClick={onClick}>
+        {children}
+      </Link>
+    );
+  }
   return (
     <a
       {...props}
@@ -39,9 +52,27 @@ export function RobotLink({ children, preset, onClick, ...props }: Props & { pre
   );
 }
 
-/** Every "Try it free" button: asks which of the four robots to start with. */
+/**
+ * Every "Try it free" button: asks which of the four robots to start with.
+ * For people with an account it is "Build now" and opens their dashboard.
+ */
 export function TrialLink({ children, onClick, ...props }: Props) {
+  const hasAccount = useHasAccount();
   const [open, setOpen] = useState(false);
+  if (hasAccount) {
+    return (
+      <Link
+        {...props}
+        to="/dashboard"
+        onClick={(e) => {
+          ctrack("cta_click", undefined, { where: "build_now" });
+          onClick?.(e);
+        }}
+      >
+        Build now
+      </Link>
+    );
+  }
   return (
     <>
       {/* still a real link, so it works before the page has loaded its scripts */}

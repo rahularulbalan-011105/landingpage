@@ -1,9 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
+import { useHasAccount } from "@/hooks/use-has-account";
 import { useReveal } from "@/hooks/use-reveal";
 import { RobotLink } from "./TrialLink";
 import { ROBOTS } from "./robots";
 
 export function RobotGallery() {
+  const hasAccount = useHasAccount();
   const ref = useReveal<HTMLDivElement>();
   return (
     // on wide screens the whole section is exactly one screen below the header
@@ -24,7 +26,7 @@ export function RobotGallery() {
             Robots made in <span className="text-wb-orange">Constructa</span>
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-wb-ink-2 sm:text-[16px]">
-            Click one to open it and watch it run. No account needed.
+            {hasAccount ? "Open your workshop and build your own." : "Click one to open it and watch it run. No account needed."}
           </p>
         </div>
 

@@ -12,7 +12,7 @@ const COLUMNS: { title: string; links: Item[] }[] = [
       { label: "Parts", href: "#parts" },
       { label: "Robots", href: "#robots" },
       { label: "FAQ", href: "#faq" },
-      { label: "Log in", to: "/login" },
+      { label: "Sign in", to: "/login" },
     ],
   },
   {
