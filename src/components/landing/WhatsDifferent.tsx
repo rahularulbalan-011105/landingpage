@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, Play, Square } from "lucide-react";
 import { SectionHead } from "./SectionHead";
+import { useT } from "@/i18n";
+
+type CardKey = "physics" | "price" | "wiring" | "code" | "canvas" | "laptop";
 
 /**
  * Features as a bento grid of tiny working pieces of Constructa.
@@ -85,18 +88,18 @@ function Shell({
   onEnter,
   className = "",
   visualClass = "h-[220px]",
-  title,
-  line,
+  copy,
   children,
 }: {
   seqRef?: React.Ref<HTMLElement>;
   onEnter?: () => void;
   className?: string;
   visualClass?: string;
-  title: string;
-  line: string;
+  /** Which card's title and line to show from the translations. */
+  copy: CardKey;
   children: ReactNode;
 }) {
+  const { title, line } = useT().features[copy];
   return (
     <article ref={seqRef} onMouseEnter={onEnter} className={`wb-panel flex flex-col overflow-hidden rounded-[22px] ${className}`}>
       <div className={`relative overflow-hidden border-b border-wb-line bg-wb-bench ${visualClass}`} style={GRID}>
@@ -115,14 +118,11 @@ function Shell({
 }
 
 export function WhatsDifferent() {
+  const f = useT().features;
   return (
     <section id="features" className="scroll-mt-20 bg-wb-canvas pt-28 font-ui text-wb-ink sm:pt-36">
       <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
-        <SectionHead
-          eyebrow="Features"
-          title="Why builders choose Constructa."
-          aside="Don't take our word for it. Every card below is a tiny piece of Constructa. Hover to play it again."
-        />
+        <SectionHead eyebrow={f.eyebrow} title={f.title} aside={f.aside} />
 
         <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           <PhysicsTile />
@@ -148,16 +148,16 @@ const ENVS: { key: Env; label: string; dot: string; g: number }[] = [
 ];
 
 function PhysicsTile() {
-  const [env, setEnv] = useState<Env>("earth");
+  const [env, setEnv] = useState<Env>("mars");
   const [running, setRunning] = useState(false);
   const touched = useRef(false);
   const ref = useRef<HTMLElement>(null);
   const bodyRef = useRef<SVGGElement>(null);
   const shadowRef = useRef<SVGEllipseElement>(null);
-  const live = useRef({ env: "earth" as Env, running: false });
+  const live = useRef({ env: "mars" as Env, running: false });
   live.current = { env, running };
 
-  // Autoplay once: start the sim, switch to Zero-G, then come back down.
+  // Autoplay once: start the sim on Mars, tour the Moon and Zero-G, then settle back on Mars.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -171,7 +171,7 @@ function PhysicsTile() {
         at(700, () => setRunning(true));
         at(1900, () => setEnv("moon"));
         at(4300, () => setEnv("zero"));
-        at(8200, () => setEnv("earth"));
+        at(8200, () => setEnv("mars"));
       },
       { threshold: 0.4 },
     );
@@ -228,8 +228,7 @@ function PhysicsTile() {
       seqRef={ref}
       className="md:col-span-2 lg:row-span-2"
       visualClass="h-[520px] sm:h-[420px] lg:h-auto lg:min-h-[420px] lg:flex-1"
-      title="Physics that tells the truth."
-      line="Switch to the Moon or Zero-G and press Start. Gravity, mass and torque decide how your robot moves."
+      copy="physics"
     >
       {/* the crawler, side view */}
       <svg viewBox="0 0 420 250" className="absolute inset-x-0 top-2 h-[42%] w-full sm:inset-y-0 sm:top-0 sm:h-full sm:w-[62%]" aria-hidden>
@@ -323,7 +322,7 @@ function PriceTile() {
   const { ref, step, replay } = useSequence([200, 130, 130, 130, 130, 260, 450, 420]);
   const n = RECEIPT.length;
   return (
-    <Shell seqRef={ref} onEnter={replay} title="No parts to buy." line="Test every idea for free. Build the real robot only when it works.">
+    <Shell seqRef={ref} onEnter={replay} copy="price">
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="relative w-[78%] max-w-[270px] rounded-[10px] bg-white px-4 py-3 font-key text-[11px] text-wb-ink-2 shadow-sm">
           <p className="mb-1.5 text-[10px] uppercase tracking-[0.12em] text-wb-ink-3">Typical starter kit</p>
@@ -363,7 +362,7 @@ function PriceTile() {
 function WiringTile() {
   const { ref, step, replay } = useSequence([350, 1000]);
   return (
-    <Shell seqRef={ref} onEnter={replay} title="Wiring you can see." line="Drag a wire pin to pin. Sensors only work once they're wired right.">
+    <Shell seqRef={ref} onEnter={replay} copy="wiring">
       <svg viewBox="0 0 320 220" className="absolute inset-0 h-full w-full" aria-hidden>
         {/* Arduino */}
         <rect x="26" y="70" width="112" height="76" rx="8" fill="#138C8C" />
@@ -429,7 +428,7 @@ const CPP = ["void loop() {", "  servo.write(90);", "  delay(500);", "}"];
 function CodeTile() {
   const { ref, step, replay } = useSequence([350, 220, 220, 220, 220]);
   return (
-    <Shell seqRef={ref} onEnter={replay} title="Blocks become real code." line="Snap blocks together and get real Arduino C++, ready for a real board.">
+    <Shell seqRef={ref} onEnter={replay} copy="code">
       <div className="absolute inset-0 flex items-center justify-center gap-3 px-4">
         <div className="flex w-[46%] flex-col gap-1">
           {BLOCKS.map((b) => (
@@ -483,7 +482,7 @@ function CanvasTile() {
   const rightC = whole ? pink : red;
 
   return (
-    <Shell seqRef={ref} onEnter={replay} title="A blank canvas, not a kit." line="Shape any part with real CAD tools: slice, combine, extrude, all to exact size.">
+    <Shell seqRef={ref} onEnter={replay} copy="canvas">
       <svg viewBox="0 0 320 220" className="absolute inset-0 h-full w-full" aria-hidden>
         {/* left piece */}
         <g style={{ transform: split ? "translateX(-12px)" : "none", transition: ease }}>
@@ -528,7 +527,7 @@ function CanvasTile() {
 function LaptopTile() {
   const { ref, step, replay } = useSequence([300, 700, 700]);
   return (
-    <Shell seqRef={ref} onEnter={replay} title="Runs on your laptop." line="Open a browser and start building. Nothing to install, nothing to pay.">
+    <Shell seqRef={ref} onEnter={replay} copy="laptop">
       <div className="absolute inset-0 flex items-center justify-center px-5">
         <div className="w-full max-w-[300px] overflow-hidden rounded-[10px] border border-wb-line bg-white shadow-md">
           <div className="flex items-center gap-1.5 border-b border-wb-line bg-wb-bench px-2.5 py-1.5">

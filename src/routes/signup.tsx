@@ -7,16 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
-import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
 
 export const Route = createFileRoute("/signup")({
   head: () => ({ meta: [{ title: "Create your account | Constructa" }] }),
   // Same shape as /login: the community page sends people here when an action
   // needs an account, and expects them back where they were. `reuse` carries
   // the build they were trying to copy so the copy completes on arrival.
-  validateSearch: (search: Record<string, unknown>): { redirect?: string; reuse?: string; next?: string } => ({
-    // `next`: an editor page to go back to afterwards (see editorReturn).
-    next: typeof search.next === "string" ? search.next : undefined,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; reuse?: string } => ({
     redirect: typeof search.redirect === "string" ? search.redirect : undefined,
     reuse: typeof search.reuse === "string" ? search.reuse : undefined,
   }),
@@ -26,8 +23,7 @@ export const Route = createFileRoute("/signup")({
 function SignupPage() {
   const { signUp, user, loading } = useAuth();
   const navigate = useNavigate();
-  const { redirect, reuse, next } = Route.useSearch();
-  const editorNext = safeEditorNext(next);
+  const { redirect, reuse } = Route.useSearch();
 
   // Only same-site paths, so a crafted ?redirect= can't bounce anyone off-site.
   const dest =
@@ -37,7 +33,6 @@ function SignupPage() {
   // A dest with a query can't go through the typed router navigate, so fall
   // back to a plain navigation for those.
   const go = (d: string) => {
-    if (editorNext) return void returnToEditor(editorNext);
     if (d.includes("?")) window.location.href = d;
     else navigate({ to: d, replace: true });
   };
@@ -91,7 +86,6 @@ function SignupPage() {
           </p>
           <Link
             to="/login"
-            search={editorNext ? { next: editorNext } : { redirect: dest }}
             className="comic-btn mt-2 inline-flex items-center justify-center bg-primary px-5 py-2.5 text-sm font-bold text-white"
           >
             Go to login
@@ -108,13 +102,13 @@ function SignupPage() {
       footer={
         <>
           Already have an account?{" "}
-          <Link to="/login" search={editorNext ? { next: editorNext } : { redirect: dest }} className="font-bold text-primary hover:underline">
+          <Link to="/login" className="font-bold text-primary hover:underline">
             Log in
           </Link>
         </>
       }
     >
-      <GoogleSignIn redirectPath={editorNext ? `/signup?next=${encodeURIComponent(editorNext)}` : dest} disabled={submitting} />
+      <GoogleSignIn redirectPath={dest} disabled={submitting} />
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <Field label="Name" htmlFor="name">
           <Input

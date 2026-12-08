@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { WorkshopBar } from "@/components/dashboard2/WorkshopBar";
+import { ArrowRight, ArrowLeft } from "lucide-react";
+import logo from "@/assets/constructa-logo.webp";
 import { Footer } from "@/components/landing/Footer";
 import { TAG_LABELS, UPDATES, formatUpdateDate, type Update } from "@/data/updates";
 import { useReveal } from "@/hooks/use-reveal";
+import { useAuth } from "@/lib/auth";
 import { ctrack } from "@/lib/landing-tracker";
 import { en } from "@/i18n/en";
 
@@ -36,13 +37,46 @@ export const Route = createFileRoute("/updates")({
 });
 
 function UpdatesPage() {
+  const { user, loading } = useAuth();
+
   return (
     <div className="min-h-[100dvh] bg-wb-canvas font-ui text-wb-ink">
       {/* lang="en": the page's own text is English even when <html lang> is another language */}
       <div lang="en">
-        <WorkshopBar active="updates" />
+        <header className="sticky top-0 z-40 border-b border-wb-line bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex h-[68px] max-w-[1080px] items-center justify-between gap-3 px-5 sm:px-8">
+            <div className="flex items-center gap-4">
+              <Link to="/" aria-label={en.nav.home}>
+                <img src={logo} alt="" className="h-[42px] w-auto object-contain" />
+              </Link>
+              <Link
+                to="/"
+                className="hidden items-center gap-1.5 text-[13.5px] font-semibold text-wb-ink-3 transition-colors hover:text-wb-ink sm:inline-flex"
+              >
+                <ArrowLeft aria-hidden className="h-3.5 w-3.5" />
+                Back to Constructa
+              </Link>
+            </div>
+            {loading ? null : user ? (
+              <Link
+                to="/dashboard"
+                className="wb-btn wb-btn-primary h-10 whitespace-nowrap px-4 text-[14px]"
+              >
+                {en.nav.myRobots}
+              </Link>
+            ) : (
+              <Link
+                to="/signup"
+                onClick={() => ctrack("cta_click", undefined, { where: "updates_header" })}
+                className="wb-btn wb-btn-primary h-10 whitespace-nowrap px-4 text-[14px]"
+              >
+                {en.nav.start}
+              </Link>
+            )}
+          </div>
+        </header>
 
-        <main className="mx-auto max-w-[1080px] px-5 pb-28 pt-28 sm:px-8 sm:pt-36">
+        <main className="mx-auto max-w-[1080px] px-5 pb-28 pt-16 sm:px-8 sm:pt-24">
           <p className="font-key text-[12px] uppercase tracking-[0.14em] text-wb-ink-3">
             Build log
           </p>

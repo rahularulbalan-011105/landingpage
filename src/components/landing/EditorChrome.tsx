@@ -25,6 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { STORY, seg } from "./CarStoryStage";
+import { useT } from "@/i18n";
 
 /**
  * The Constructa editor's own chrome (constructa.atumx.in), rebuilt in HTML so it
@@ -51,14 +52,14 @@ export function EditorTopBar({ p }: { p: number }) {
   return (
     <div
       aria-hidden
-      className={`${ENTER} -translate-y-3 flex items-center gap-2 rounded-full border border-wb-line bg-white py-1.5 pl-1.5 pr-4 shadow-[0_10px_30px_-14px_rgba(28,36,33,0.35)]`}
+      className={`${ENTER} -translate-y-3 flex items-center gap-2 rounded-full border border-wb-line bg-white/95 py-1.5 pl-1.5 pr-4 shadow-[0_10px_30px_-14px_rgba(28,36,33,0.35)] backdrop-blur`}
     >
       <span className="rounded-full bg-wb-orange px-3 py-1 text-[12.5px] font-semibold text-white">← Dashboard</span>
       <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22B35E] px-3 py-1 text-[12.5px] font-semibold text-white">
         <Save className="h-3.5 w-3.5" strokeWidth={2.25} />
         Save
       </span>
-      <span className="ml-1 text-[13.5px] font-semibold text-wb-ink">Line follower</span>
+      <span className="ml-1 text-[13.5px] font-semibold text-wb-ink">Robot car</span>
       <span className="inline-flex w-[72px] items-center gap-1.5 text-[12.5px] font-medium">
         {saving ? (
           <>
@@ -98,9 +99,10 @@ export function EditorRail({
 }) {
   const running = p >= STORY.code.upload[1];
   const on = running ? 3 : active;
+  const stepsLabel = useT().how.stepsLabel;
   return (
     <nav
-      aria-label="How it works steps"
+      aria-label={stepsLabel}
       className={`${ENTER} translate-x-4 wb-panel flex flex-col items-center gap-1 rounded-[18px] p-1.5`}
     >
       {RAIL.map(({ label, icon: Icon }, i) => (
@@ -134,10 +136,10 @@ export function EditorRail({
 
 // ── Status bar: object count, selection, the real shortcut strip ────────────
 
-const QTY = [1, 4, 4, 1, 1, 1, 1]; // chassis, motors, wheels, UNO, driver, IR bar, sonar
+const QTY = [1, 2, 2, 1, 1, 1]; // chassis, motors, wheels, caster, UNO, sonar
 
 export function EditorStatusBar({ p }: { p: number }) {
-  const parts = [...STORY.build, ...STORY.wire.slice(0, -1)];
+  const parts = [...STORY.build, ...STORY.wire.slice(0, 2)];
   const objects = parts.reduce((n, it, i) => n + (state(p, it) === "done" ? QTY[i] : 0), 0);
   const now = placing(p);
   const running = p >= STORY.code.upload[1];
@@ -145,7 +147,7 @@ export function EditorStatusBar({ p }: { p: number }) {
   return (
     <div
       aria-hidden
-      className={`${ENTER} translate-y-3 flex h-9 items-center gap-6 border-t border-wb-line bg-white px-5 text-[12px] text-wb-ink-2 sm:px-8`}
+      className={`${ENTER} translate-y-3 flex h-9 items-center gap-6 border-t border-wb-line bg-white/90 px-5 text-[12px] text-wb-ink-2 backdrop-blur sm:px-8`}
     >
       <span className="tabular-nums">Objects: {objects}</span>
       <span className={running ? "text-[#22B35E]" : ""}>{selection}</span>
@@ -264,20 +266,13 @@ const LIBRARY = [
     ],
   },
   {
-    title: "Drivers",
-    color: "#EF4444",
-    tint: "#FDECEC",
-    blurb: "Give motors the power they need.",
-    items: [{ name: "L298N", sub: "Dual motor driver", story: 1 }],
-  },
-  {
     title: "Sensors",
     color: "#14B8A6",
     tint: "#E6F6F4",
     blurb: "Measure the world and report back.",
     items: [
-      { name: "IR Sensor", sub: "Line + obstacle detect", story: 2 },
-      { name: "Ultrasonic", sub: "HC-SR04 distance", story: 3 },
+      { name: "Ultrasonic", sub: "HC-SR04 distance", story: 1 },
+      { name: "IR Sensor", sub: "Obstacle detect" },
       { name: "Gas Sensor", sub: "MQ combustible" },
       { name: "Color Sensor", sub: "TCS3200 RGB" },
       { name: "LDR Sensor", sub: "Light level" },
@@ -295,7 +290,7 @@ const LIBRARY = [
 
 /** ELEC step: the ELEC drawer's library, then its Wiring tab with the 2D workbench. */
 export function ElecPanel({ p }: { p: number }) {
-  const wireIt = STORY.wire[STORY.wire.length - 1];
+  const wireIt = STORY.wire[2];
   const wiring = p >= wireIt.at[0];
   return (
     <div className="w-[340px] overflow-hidden rounded-[20px] border border-wb-line bg-white shadow-[0_18px_40px_-18px_rgba(28,36,33,0.28)]">
@@ -309,12 +304,12 @@ export function ElecPanel({ p }: { p: number }) {
 function LibraryView({ p }: { p: number }) {
   // Like the real drawer: a fixed-height list that scrolls to the part being added.
   const listRef = useRef<HTMLDivElement>(null);
-  const placingIdx = STORY.wire.slice(0, -1).findIndex((it) => state(p, it) === "placing");
+  const placingIdx = STORY.wire.slice(0, 2).findIndex((it) => state(p, it) === "placing");
   useEffect(() => {
     const list = listRef.current;
     if (!list || placingIdx < 0) return;
     const row = list.querySelector<HTMLElement>(`[data-story="${placingIdx}"]`);
-    if (row) list.scrollTop = Math.max(0, row.offsetTop - 64); // a gliding list repaints over the 3D view
+    if (row) list.scrollTo({ top: Math.max(0, row.offsetTop - 64), behavior: "smooth" });
   }, [placingIdx]);
 
   return (
@@ -372,16 +367,16 @@ function LibraryView({ p }: { p: number }) {
 
 // 2D workbench, like the editor's Wiring view: parts as flat cards, wires drawn pin to pin.
 const WIRES = [
-  { d: "M58 70 C 58 112, 170 112, 186 92", color: "#EF4444", label: "5V → IR VCC" },
-  { d: "M70 70 C 72 120, 196 122, 202 92", color: "#1C2421", label: "GND → IR GND" },
-  { d: "M96 24 C 120 -4, 214 0, 218 60", color: "#22C55E", label: "IR OUT → A0" },
-  { d: "M106 24 C 140 6, 236 10, 234 60", color: "#EC4899", label: "IR OUT → A1" },
-  { d: "M82 24 C 60 -6, 10 20, 30 140", color: "#06B6D4", label: "L298N → Left motors" },
-  { d: "M118 24 C 150 -2, 300 30, 270 140", color: "#A855F7", label: "L298N → Right motors" },
+  { d: "M58 70 C 58 112, 170 112, 186 92", color: "#EF4444", label: "5V → Sonar VCC" },
+  { d: "M70 70 C 72 120, 196 122, 202 92", color: "#1C2421", label: "GND → Sonar GND" },
+  { d: "M96 24 C 120 -4, 214 0, 218 60", color: "#22C55E", label: "D9 → TRIG" },
+  { d: "M106 24 C 140 6, 236 10, 234 60", color: "#EC4899", label: "D10 → ECHO" },
+  { d: "M82 24 C 60 -6, 10 20, 30 140", color: "#06B6D4", label: "D5 → Motor A" },
+  { d: "M118 24 C 150 -2, 300 30, 270 140", color: "#A855F7", label: "D6 → Motor B" },
 ];
 
 function WiringView({ p }: { p: number }) {
-  const wireIt = STORY.wire[STORY.wire.length - 1];
+  const wireIt = STORY.wire[2];
   const k = seg(p, wireIt.at[0], wireIt.at[1]);
   const drawn = k * WIRES.length;
   const current = WIRES[Math.min(WIRES.length - 1, Math.floor(drawn))];
@@ -406,7 +401,7 @@ function WiringView({ p }: { p: number }) {
           <circle cx="228" cy="72" r="9" fill="#E8ECEF" />
           <circle cx="198" cy="72" r="4.5" fill="#6E7A84" />
           <circle cx="228" cy="72" r="4.5" fill="#6E7A84" />
-          <text x="213" y="91" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" letterSpacing="0.8">IR SENSORS</text>
+          <text x="213" y="91" textAnchor="middle" fontSize="6" fontWeight="800" fill="#fff" letterSpacing="0.8">ULTRASONIC</text>
           {/* BO motors */}
           <rect x="12" y="138" width="52" height="28" rx="5" fill="#F5C518" />
           <rect x="64" y="146" width="12" height="12" rx="2" fill="#E2B000" />
