@@ -1,14 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { TrialLink, TRIAL_URL } from "./TrialLink";
-import { useReturningVisitor } from "@/hooks/use-returning-visitor";
+import { TrialLink } from "./TrialLink";
 
-type Item = { label: string; href?: string; to?: "/login" };
+type Item = { label: string; href?: string; to?: "/login" | "/community" | "/updates"; trial?: true };
 
 const COLUMNS: { title: string; links: Item[] }[] = [
   {
     title: "Constructa",
     links: [
-      { label: "Try it free", href: TRIAL_URL },
+      { label: "Try it free", trial: true },
       { label: "How it works", href: "#top" },
       { label: "Parts", href: "#parts" },
       { label: "Robots", href: "#robots" },
@@ -19,6 +18,8 @@ const COLUMNS: { title: string; links: Item[] }[] = [
   {
     title: "Community",
     links: [
+      { label: "Community robots", to: "/community" },
+      { label: "What's new", to: "/updates" },
       { label: "Discord", href: "https://discord.gg/cgmQqgQbH" },
       { label: "Instagram", href: "https://www.instagram.com/constructa.io/" },
       { label: "YouTube", href: "https://www.youtube.com/@AtumX" },
@@ -42,7 +43,6 @@ const linkCls = "text-[15px] font-medium text-white transition-opacity hover:opa
 
 /** The ending: the way in, every link, and the name across the full width. */
 export function Footer() {
-  const returning = useReturningVisitor(); // "Log in" is only for people who come back
   return (
     <footer id="start" className="relative scroll-mt-[76px] overflow-hidden bg-wb-orange font-ui text-white">
       {/* on wide screens the whole ending fits in one screen */}
@@ -70,9 +70,11 @@ export function Footer() {
             <nav key={col.title} aria-label={col.title}>
               <p className="font-brand text-[14px] font-bold">{col.title}</p>
               <ul className="mt-3 space-y-2.5 lg:space-y-[min(0.8vh,10px)]">
-                {col.links.filter((l) => returning || !l.to).map((l) => (
+                {col.links.map((l) => (
                   <li key={l.label}>
-                    {l.to ? (
+                    {l.trial ? (
+                      <TrialLink className={linkCls}>{l.label}</TrialLink>
+                    ) : l.to ? (
                       <Link to={l.to} className={linkCls}>
                         {l.label}
                       </Link>
@@ -80,7 +82,7 @@ export function Footer() {
                       <a
                         href={l.href}
                         className={linkCls}
-                        {...(l.href?.startsWith("#") || l.href === TRIAL_URL ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                        {...(l.href?.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                       >
                         {l.label}
                       </a>
@@ -99,7 +101,7 @@ export function Footer() {
           </text>
         </svg>
 
-        <p className="border-t border-white/35 py-3 text-center text-[13px]">© 2026 AtumX Innovations Pvt Ltd, Chennai, India</p>
+        <p className="border-t border-white/35 py-3 text-center text-[13px]">© 2026 AtumX Innovations Pvt Ltd, Chennai, India · <Link to="/privacy" className="underline underline-offset-2">Privacy</Link></p>
       </div>
     </footer>
   );

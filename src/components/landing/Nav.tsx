@@ -56,16 +56,22 @@ export function Nav() {
             </Link>
           ) : (
             <>
-              {/* first-time visitors see one choice; people who come back can log in */}
+              {/* people who come back also get My robots (asks them to log in, then opens the dashboard) */}
               {returning && (
                 <Link
-                  to="/login"
-                  className="rounded-full px-4 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
+                  to="/dashboard"
+                  className="hidden whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink sm:block"
                 >
-                  Log in
+                  My robots
                 </Link>
               )}
-              <TrialLink className="wb-btn wb-btn-primary h-11 px-5 text-[15px]">Try it free</TrialLink>
+              <Link
+                to="/login"
+                className="whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
+              >
+                Log in
+              </Link>
+              <TrialLink className="wb-btn wb-btn-primary h-11 whitespace-nowrap px-4 text-[15px] sm:px-5">Try it free</TrialLink>
             </>
           )}
         </div>
