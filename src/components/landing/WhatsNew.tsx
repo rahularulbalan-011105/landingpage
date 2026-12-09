@@ -2,7 +2,7 @@ import { Check, Lock } from "lucide-react";
 import { SectionHead } from "./SectionHead";
 
 /**
- * Release timeline: v1.0 launch, v1.1 (current) and a locked v2.0 teaser.
+ * Release timeline: every shipped release up to the current one (v1.3) and a locked v2.0 teaser.
  * Release contents mirror the editor's shipped features; v2.0 is hinted, never named.
  */
 
@@ -35,7 +35,7 @@ const RELEASES: Release[] = [
     version: "v1.1",
     name: "Real Physics",
     date: "Oct 2026",
-    status: "Live now",
+    status: "Launched",
     summary: "Walking robots now run on a real physics engine, 240 times a second.",
     items: [
       "Real joints, torque and ground contact for legged robots",
@@ -44,6 +44,33 @@ const RELEASES: Release[] = [
       "walk() and turn(): your robot finds its own gait",
       "Terrain: slopes, stairs, rocks and gaps on Earth, Moon, Mars or in zero-g",
       "Live debug view: centre of mass, contact forces, servo temperature",
+    ],
+  },
+  {
+    version: "v1.2",
+    name: "Your new workshop",
+    date: "Oct – Nov 2026",
+    status: "Launched",
+    summary: "A fresh dashboard, an open Community and an easier way in.",
+    items: [
+      "New dashboard for all your robots, in 11 languages",
+      "Community open to everyone, no account needed to browse",
+      "Video tutorials play right inside Constructa",
+      "Share a robot with one link that opens it directly",
+      "Sign in with Google, and reset passwords by email link or code",
+    ],
+  },
+  {
+    version: "v1.3",
+    name: "Parts & test fields",
+    date: "Nov 2026",
+    status: "Live now",
+    summary: "More to build with, and real courses to test it on.",
+    items: [
+      "12 new parts: gripper, 16-servo PCA9685 driver, stepper and encoder motors, L298N driver, wheels",
+      "Test fields: line tracks, obstacle course, maze, sumo ring, colour patches",
+      "IR, ultrasonic, colour and light sensors read the field",
+      "A starter sketch for every field",
     ],
   },
 ];
@@ -58,25 +85,7 @@ export function WhatsNew() {
           aside="Every update ships free, straight to your browser. Here's where we've been and what's next."
         />
 
-        {/* rail */}
-        <div aria-hidden className="relative mt-14 hidden lg:block">
-          <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-wb-line" />
-          <div className="absolute left-0 top-1/2 h-[2px] w-[58%] -translate-y-1/2 rounded-full bg-wb-orange" />
-          <div className="relative grid grid-cols-3">
-            {["v1.0", "v1.1", "v2.0"].map((v, i) => (
-              <span
-                key={v}
-                className={[
-                  "relative mx-7 h-3.5 w-3.5 rounded-full border-2",
-                  i < 2 ? "border-wb-orange bg-wb-orange" : "border-wb-ink-3 bg-white",
-                  i === 1 ? "ring-4 ring-wb-orange/20" : "",
-                ].join(" ")}
-              />
-            ))}
-          </div>
-        </div>
-
-        <ol className="mt-8 grid grid-cols-1 gap-4 lg:mt-6 lg:grid-cols-3 lg:gap-5">
+        <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {RELEASES.map((r) => (
             <li key={r.version}>
               <ReleaseCard {...r} />
