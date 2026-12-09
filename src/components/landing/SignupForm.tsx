@@ -77,7 +77,7 @@ function appUrlWithUtm(): string {
     return APP_URL;
   }
 }
-const DISCORD = "https://discord.gg/QzEJ4Vrgn";
+const DISCORD = "https://discord.gg/DN3TVdf3V";
 
 function DiscordLink() {
   const s = useT().signup;

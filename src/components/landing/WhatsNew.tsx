@@ -171,7 +171,7 @@ function TeaserCard() {
         <p className="text-[15px] text-white/70">Soon, it meets your friend's. Build it well. You'll find out why.</p>
       </div>
       <a
-        href="https://discord.gg/cgmQqgQbH"
+        href="https://discord.gg/DN3TVdf3V"
         target="_blank"
         rel="noopener noreferrer"
         className="relative z-10 mt-6 inline-flex h-11 w-fit items-center rounded-[12px] border border-white/20 px-4 text-[14px] font-semibold text-white transition-colors hover:border-wb-orange hover:text-wb-orange"
