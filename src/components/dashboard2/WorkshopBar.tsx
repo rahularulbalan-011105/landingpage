@@ -125,7 +125,7 @@ function AccountControls({ name }: { name: string }) {
         {menu && (
           <div className="absolute right-0 top-11 w-56 rounded-[14px] border border-wb-line bg-white p-1.5 shadow-[0_18px_40px_-18px_rgba(28,36,33,0.35)]">
             <p className="px-3 pb-2 pt-1.5 text-[13px] font-semibold">{name}</p>
-            <a href="https://discord.gg/QzEJ4Vrgn" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-[13.5px] text-wb-ink-2 hover:bg-wb-bench">
+            <a href="https://discord.gg/DN3TVdf3V" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-[13.5px] text-wb-ink-2 hover:bg-wb-bench">
               <MessageCircle className="h-4 w-4" /> Discord community
             </a>
             <div className="my-1 h-px bg-wb-line" />
