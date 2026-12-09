@@ -20,7 +20,7 @@ const COLUMNS: { title: string; links: Item[] }[] = [
     links: [
       { label: "Community robots", to: "/community" },
       { label: "What's new", to: "/updates" },
-      { label: "Discord", href: "https://discord.gg/cgmQqgQbH" },
+      { label: "Discord", href: "https://discord.gg/DN3TVdf3V" },
       { label: "Instagram", href: "https://www.instagram.com/constructa.io/" },
       { label: "YouTube", href: "https://www.youtube.com/@AtumX" },
       { label: "LinkedIn", href: "https://www.linkedin.com/company/atumxofficial" },
