@@ -33,6 +33,8 @@ export type Update = {
   tags: UpdateTag[];
   title: string;
   summary: string;
+  /** Optional short bullet points shown under the summary on /updates. */
+  highlights?: string[];
   /** The entry's call to action. */
   cta: {
     label: string;
@@ -49,6 +51,13 @@ export const UPDATES: Update[] = [
     title: "Test fields for your sensor robots",
     summary:
       "Try your robot on a real course: line tracks with curves and sharp corners, an obstacle course, a maze, a sumo ring, colour patches and light-and-dark mats. Its IR, ultrasonic, colour and light sensors read what's under and around it, and every field comes with a starter sketch.",
+    highlights: [
+      "Line tracks with curves and sharp corners",
+      "Obstacle course, maze and sumo ring",
+      "Colour patches and light-and-dark mats",
+      "IR, ultrasonic, colour and light sensors read the field",
+      "Every field comes with a starter sketch",
+    ],
     cta: { label: "Open my robots", to: "/dashboard" },
   },
   {
@@ -58,6 +67,12 @@ export const UPDATES: Update[] = [
     title: "12 new robot parts",
     summary:
       "A gripper that picks things up, a 16-servo PCA9685 driver, stepper and encoder motors, continuous servos, the L298N motor driver, new wheels and more. Each one wires, codes and moves like the real part.",
+    highlights: [
+      "Gripper that picks things up",
+      "16-servo PCA9685 driver",
+      "Stepper and encoder motors, continuous servos",
+      "L298N motor driver and new wheels",
+    ],
     cta: { label: "Open my robots", to: "/dashboard" },
   },
   {
