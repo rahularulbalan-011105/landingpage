@@ -6,8 +6,8 @@ import { ArrowRight, Settings, X } from "lucide-react";
  * so it shows again to people who closed the previous one. Set it to null to hide the bar.
  */
 const UPDATE: { id: string; text: string; link: string; href: string } | null = {
-  id: "sensor-test-fields",
-  text: "Test fields for your sensor robots",
+  id: "easy-wiring-1",
+  text: "Wiring made easy, and a step-by-step first robot",
   link: "See what's new",
   href: "/updates",
 };

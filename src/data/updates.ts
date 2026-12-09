@@ -45,12 +45,71 @@ export type Update = {
 
 export const UPDATES: Update[] = [
   {
+    id: "easy-wiring-1",
+    date: "2026-12-08",
+    tags: ["new", "improved"],
+    title: "Wiring made easy",
+    summary:
+      "Wiring now has a 3D bench of its own. Your parts are laid out on a table so none of them overlap, every pin shows as a coloured dot, and you drag a cable from pin to pin. Turn the bench to see every connection from any side.",
+    highlights: [
+      "A 3D wiring bench, separate from your design",
+      "Parts spread out so nothing hides under anything else",
+      "Pins coloured by power, ground and signal",
+      "Drag a cable pin to pin, and bend it where you like",
+      "Turn the view to check every connection",
+    ],
+    cta: { label: "Open my robots", to: "/dashboard" },
+  },
+  {
+    id: "first-robot-lesson",
+    date: "2026-12-08",
+    tags: ["new"],
+    title: "Build your first robot, step by step",
+    summary:
+      "A new lesson walks you through a line-following car: start from a 2-wheel car, add two IR eyes, wire them, add the program and watch it follow the line on the oval track.",
+    cta: { label: "Open my robots", to: "/dashboard" },
+  },
+  {
+    id: "robot-picker",
+    date: "2026-12-08",
+    tags: ["new"],
+    title: "Pick a robot and start building",
+    summary:
+      "Try it free now asks which robot to start with: the robot dog, the Mars rover, the humanoid or the Solarvision rover. Your pick opens fully built, ready to drive and change.",
+    cta: { label: "Pick a robot", to: "/", hash: "robots" },
+  },
+  {
+    id: "building-tools-1",
+    date: "2026-12-08",
+    tags: ["improved"],
+    title: "Parts that stay together",
+    summary:
+      "Attached parts now move, turn and resize as one piece, and you can mount several servos on a single part. Alignment guides, the resize handles and the CAD tools all got easier to use.",
+    highlights: [
+      "Attached parts stay together until you split them",
+      "Mount several servos or motors on one part",
+      "Dotted alignment guides, several at once",
+      "Cut, slice, hole and attach work on every shape",
+      "Double-click 3D text to edit it",
+    ],
+    cta: { label: "Open my robots", to: "/dashboard" },
+  },
+  {
+    id: "new-look",
+    date: "2026-12-06",
+    tags: ["new", "improved"],
+    title: "A fresh new look",
+    summary:
+      "Constructa has a new design, from the home page to the workshop. One bar at the top takes you to My robots, Community, Tutorials and What's new from anywhere.",
+    cta: { label: "Open my robots", to: "/dashboard" },
+  },
+  {
     id: "test-fields-1",
     date: "2026-11-30",
     tags: ["new"],
     title: "Test fields for your sensor robots",
     summary:
-      "Try your robot on a real course: line tracks with curves and sharp corners, an obstacle course, a maze, a sumo ring, colour patches and light-and-dark mats. Its IR, ultrasonic, colour and light sensors read what's under and around it, and every field comes with a starter sketch.",
+      "Try your robot on a real course: line tracks with curves and sharp corners, an obstacle course, a maze, a sumo ring, colour patches   and light-and-dark mats. Its IR, ultrasonic, colour and light sensors read what's under and around it, and every field comes with a starter sketch.",
     highlights: [
       "Line tracks with curves and sharp corners",
       "Obstacle course, maze and sumo ring",
