@@ -48,15 +48,15 @@ const RELEASES: Release[] = [
   },
   {
     version: "v1.2",
-    name: "Your new workshop",
+    name: "New look, easier wiring",
     date: "Oct – Nov 2026",
     status: "Launched",
-    summary: "A fresh dashboard, an open Community and an easier way in.",
+    summary: "A fresh workshop, wiring you can see, and tutorials built in.",
     items: [
-      "New dashboard for all your robots, in 11 languages",
-      "Community open to everyone, no account needed to browse",
-      "Video tutorials play right inside Constructa",
-      "Share a robot with one link that opens it directly",
+      "New UI: a fresh dashboard for all your robots, in 11 languages",
+      "Wiring made easy: drag a wire pin to pin and see every connection",
+      "Tutorials play right inside Constructa, no leaving the page",
+      "Community open to everyone, and one-link robot sharing",
       "Sign in with Google, and reset passwords by email link or code",
     ],
   },
@@ -86,14 +86,14 @@ export function WhatsNew() {
         />
 
         <ol className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {RELEASES.map((r) => (
+          <li>
+            <TeaserCard />
+          </li>
+          {[...RELEASES].reverse().map((r) => (
             <li key={r.version}>
               <ReleaseCard {...r} />
             </li>
           ))}
-          <li>
-            <TeaserCard />
-          </li>
         </ol>
       </div>
     </section>
