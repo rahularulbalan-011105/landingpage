@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/loaders";
 import { Field } from "./signup";
 import { useAuth } from "@/lib/auth";
+import { NOINDEX } from "@/lib/seo";
 
 /**
  * Step 1 of a password reset: ask for the email and have Supabase send a reset
@@ -14,7 +15,7 @@ import { useAuth } from "@/lib/auth";
  * which emails are registered.
  */
 export const Route = createFileRoute("/forgot-password")({
-  head: () => ({ meta: [{ title: "Reset your password | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Reset your password | Constructa" }, NOINDEX] }),
   validateSearch: (search: Record<string, unknown>): { email?: string } => ({
     email: typeof search.email === "string" ? search.email : undefined,
   }),

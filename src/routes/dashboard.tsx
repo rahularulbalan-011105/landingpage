@@ -23,16 +23,17 @@ import {
 import { downloadProjectJSON } from "@/lib/download";
 
 export const Route = createFileRoute("/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Dashboard | Constructa" }, { name: "robots", content: "noindex, nofollow" }] }),
   validateSearch: (search: Record<string, unknown>): { highlight?: string } => ({
     highlight: typeof search.highlight === "string" ? search.highlight : undefined,
   }),
   // Links shared before the community became public still point at
   // /dashboard?highlight=… — send them to the public page, which anyone can
-  // open, instead of bouncing the recipient to a login screen.
+  // open, instead of bouncing the recipient to a login screen. Permanent (301), so
+  // search engines drop the old address.
   beforeLoad: ({ search }) => {
     if (search.highlight) {
-      throw redirect({ to: "/community", search: { highlight: search.highlight } });
+      throw redirect({ to: "/community", search: { highlight: search.highlight }, statusCode: 301 });
     }
   },
   component: () => (
@@ -58,10 +59,10 @@ function ago(iso: string | null): string {
   const mins = minutesSince(iso);
   if (mins < 1) return "just now";
   const steps: [number, string][] = [
-    [60, "minute"],
-    [24, "hour"],
-    [30, "day"],
-    [12, "month"],
+    [60, "hour"],
+    [24, "day"],
+    [30, "month"],
+    [12, "year"],
   ];
   let value = mins;
   let unit = "minute";

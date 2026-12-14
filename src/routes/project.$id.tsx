@@ -4,9 +4,10 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { Spinner } from "@/components/ui/loaders";
 import { getProject } from "@/lib/projects";
 import { buildWorkspaceUrl } from "@/lib/workspace";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/project/$id")({
-  head: () => ({ meta: [{ title: "Opening workshop… | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Opening workshop… | Constructa" }, NOINDEX] }),
   component: () => (
     <RequireAuth>
       <ProjectLauncher />

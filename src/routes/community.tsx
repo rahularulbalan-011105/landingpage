@@ -6,6 +6,7 @@ import { WorkshopBar } from "@/components/dashboard2/WorkshopBar";
 import { useAuth } from "@/lib/auth";
 import {
   CommunityList,
+  isUntitled,
   type CommunityAction,
   type CommunityRobot,
 } from "@/components/dashboard2/community-ui";
@@ -18,6 +19,7 @@ import {
   forkProject,
 } from "@/lib/projects";
 import { openWorkspace } from "@/lib/workspace";
+import { publicPageHead } from "@/lib/seo";
 
 /**
  * The community gallery — PUBLIC on purpose.
@@ -32,41 +34,47 @@ import { openWorkspace } from "@/lib/workspace";
  * carries the project id so the copy finishes by itself once the account exists.
  */
 export const Route = createFileRoute("/community")({
-  head: () => ({
-    meta: [
-      { title: "Community builds | Constructa" },
-      {
-        name: "description",
-        content:
-          "Robots built and shared by the Constructa community. Open any build in your browser — no account needed.",
-      },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/community",
+      title: "Community builds | Constructa",
+      description:
+        "Robots built and shared by the Constructa community. Open any build in your browser — no account needed.",
+    }),
   validateSearch: (search: Record<string, unknown>): { open?: string; highlight?: string; reuse?: string } => ({
     open: typeof search.open === "string" ? search.open : undefined,
     highlight: typeof search.highlight === "string" ? search.highlight : undefined,
     reuse: typeof search.reuse === "string" ? search.reuse : undefined,
   }),
+  // Load the list before rendering so it is in the server HTML, where search
+  // engines can read it. If that fails the page still opens and the query below
+  // tries again in the browser. `now` keeps "2 days ago" identical on both sides.
+  loader: async ({ context }) => {
+    const builds = await context.queryClient
+      .ensureQueryData({ queryKey: ["community"], queryFn: listCommunity })
+      .catch(() => undefined);
+    return { builds, now: Date.now() };
+  },
   component: Community,
 });
 
 const MINUTE = 60_000;
 
-function minutesSince(iso: string | null): number {
+function minutesSince(iso: string | null, now: number): number {
   if (!iso) return Number.MAX_SAFE_INTEGER;
-  return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / MINUTE));
+  return Math.max(0, Math.floor((now - new Date(iso).getTime()) / MINUTE));
 }
 
 /** "just now" - "22 hours ago" - "4 days ago" - "1 month ago" */
-function ago(iso: string | null): string {
+function ago(iso: string | null, now: number): string {
   if (!iso) return "—";
-  const mins = minutesSince(iso);
+  const mins = minutesSince(iso, now);
   if (mins < 1) return "just now";
   const steps: [number, string][] = [
-    [60, "minute"],
-    [24, "hour"],
-    [30, "day"],
-    [12, "month"],
+    [60, "hour"],
+    [24, "day"],
+    [30, "month"],
+    [12, "year"],
   ];
   let value = mins;
   let unit = "minute";
@@ -107,7 +115,13 @@ function Community() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sharedId]);
 
-  const { data: community, isError } = useQuery({ queryKey: ["community"], queryFn: listCommunity });
+  const { builds, now } = Route.useLoaderData();
+  const { data: community, isError } = useQuery({
+    queryKey: ["community"],
+    queryFn: listCommunity,
+    initialData: builds,
+    initialDataUpdatedAt: now,
+  });
 
   // Likes are per-account, so only ask for them when there is an account. An
   // anon read of project_likes comes back empty, which renders every heart
@@ -129,17 +143,18 @@ function Community() {
 
   const robots: CommunityRobot[] = useMemo(
     () =>
-      (community ?? []).map((p) => ({
+      // Unnamed builds stay off the public list; their maker still sees their own.
+      (community ?? []).filter((p) => !isUntitled(p.title) || p.user_id === user?.id).map((p) => ({
         id: p.id,
         title: p.title,
         author: p.author_name || "A builder",
         likes: p.likes_count ?? 0,
         liked: likes?.has(p.id) ?? false,
-        publishedAgo: ago(p.published_at),
-        age: minutesSince(p.published_at),
+        publishedAgo: ago(p.published_at, now),
+        age: minutesSince(p.published_at, now),
         own: p.user_id === user?.id,
       })),
-    [community, likes, user?.id],
+    [community, likes, user?.id, now],
   );
 
   const likeMut = useMutation({

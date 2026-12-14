@@ -1,21 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { FAQ } from "@/data/faq";
 import { useReveal } from "@/hooks/use-reveal";
-
-const QA = [
-  {
-    q: "Is it really free?",
-    a: "You can try it for free.",
-  },
-  {
-    q: "Do I need a computer?",
-    a: "Yes, a laptop or desktop. It runs in your browser, so there is nothing to install. It doesn't work on phones yet.",
-  },
-  {
-    q: "What code does it support?",
-    a: "Blocks and Arduino C++.",
-  },
-];
 
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
@@ -31,7 +17,7 @@ export function Faq() {
         </h2>
 
         <div className="wb-panel divide-y divide-wb-line overflow-hidden">
-          {QA.map((item, i) => {
+          {FAQ.map((item, i) => {
             const isOpen = open === i;
             const id = `faq-${i}`;
             return (

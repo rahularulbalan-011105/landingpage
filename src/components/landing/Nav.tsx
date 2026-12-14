@@ -64,11 +64,19 @@ export function Nav() {
             // `hasAccount` = someone has signed in on this browser before. My robots asks them to
             // sign in, then opens the dashboard.
             <>
+              {!hasAccount && (
+                <Link
+                  to="/login"
+                  className="hidden whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink sm:inline-flex"
+                >
+                  Log in
+                </Link>
+              )}
               <Link
                 to={hasAccount ? "/login" : "/signup"}
                 className="whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
               >
-                {hasAccount ? "Sign in" : "Sign up"}
+                {hasAccount ? "Log in" : "Sign up"}
               </Link>
               {hasAccount ? (
                 <Link to="/dashboard" className="wb-btn wb-btn-primary h-11 whitespace-nowrap px-4 text-[15px] sm:px-5">

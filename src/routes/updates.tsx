@@ -13,6 +13,7 @@ import {
 import { useReveal } from "@/hooks/use-reveal";
 import { ctrack } from "@/lib/landing-tracker";
 import { en } from "@/i18n/en";
+import { publicPageHead } from "@/lib/seo";
 
 /**
  * /updates: the Constructa build log. Everything comes from src/data/updates.ts.
@@ -24,23 +25,13 @@ import { en } from "@/i18n/en";
  * into every language would slow that down. The shared footer still follows the site language.
  */
 export const Route = createFileRoute("/updates")({
-  head: () => ({
-    meta: [
-      { title: "What's new | Constructa" },
-      {
-        name: "description",
-        content:
-          "The Constructa build log: every new feature and improvement, newest first. Every update ships free, straight to your browser.",
-      },
-      { property: "og:title", content: "What's new in Constructa" },
-      {
-        property: "og:description",
-        content: "Every new feature and improvement in Constructa, newest first.",
-      },
-      { property: "og:url", content: "/updates" },
-    ],
-    links: [{ rel: "canonical", href: "/updates" }],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/updates",
+      title: "What's new | Constructa",
+      description:
+        "The Constructa build log: every new feature and improvement, newest first. Every update ships free, straight to your browser.",
+    }),
   component: UpdatesPage,
 });
 

@@ -9,9 +9,10 @@ import { getSharedProject } from "@/lib/projects";
 import { downloadProjectJSON } from "@/lib/download";
 import { EDITOR_ORIGIN } from "@/lib/workspace";
 import { ctrack, withEditorHandoff } from "@/lib/landing-tracker";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/share/$token")({
-  head: () => ({ meta: [{ title: "Shared robot | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Shared robot | Constructa" }, NOINDEX] }),
   component: SharePage,
 });
 
