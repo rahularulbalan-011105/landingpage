@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ARTICLES, articleDate } from "@/data/learn";
 import { UPDATES } from "@/data/updates";
 import { listCommunity } from "@/lib/projects";
 import { SITE_URL } from "@/lib/seo";
@@ -7,8 +8,8 @@ const day = (iso: string) => iso.slice(0, 10);
 const newest = (dates: string[]) => dates.sort().at(-1);
 
 /**
- * /sitemap.xml: every public page. /updates and /community work out their own
- * date; for the others, change `lastmod` when the page's content really changes
+ * /sitemap.xml: every public page. /updates, /community and /learn work out
+ * their own dates; for the others, change `lastmod` when the page's content really changes
  * (search engines ignore dates that turn out to be wrong).
  */
 async function publicPages(): Promise<{ path: string; lastmod?: string }[]> {
@@ -25,6 +26,8 @@ async function publicPages(): Promise<{ path: string; lastmod?: string }[]> {
       lastmod: newest(builds.flatMap((b) => (b.published_at ? [day(b.published_at)] : []))),
     },
     { path: "/updates", lastmod: newest(UPDATES.filter((u) => !u.upcoming).map((u) => u.date)) },
+    { path: "/learn", lastmod: newest(ARTICLES.map(articleDate)) },
+    ...ARTICLES.map((a) => ({ path: `/learn/${a.slug}`, lastmod: articleDate(a) })),
     { path: "/privacy", lastmod: "2026-12-14" },
   ];
 }

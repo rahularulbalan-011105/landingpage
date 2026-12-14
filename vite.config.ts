@@ -15,4 +15,7 @@ export default defineConfig({
   // Force-on the Nitro production build and hard-pin Vercel as the deploy target.
   // (Auto mode only builds the server inside Lovable's sandbox; this enables it for self-hosting.)
   nitro: { preset: "vercel" },
+  // Dev server only: let ngrok tunnels reach `npm run dev` for sharing a preview.
+  // The leading dot allows any *.ngrok-free.dev address. No effect on builds.
+  vite: { server: { allowedHosts: [".ngrok-free.dev"] } },
 });

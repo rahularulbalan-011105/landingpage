@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { TrialLink } from "./TrialLink";
 
-type Item = { label: string; href?: string; to?: "/login" | "/community" | "/updates"; trial?: true };
+type Item = { label: string; href?: string; to?: "/login" | "/community" | "/updates" | "/learn"; trial?: true };
 
 const COLUMNS: { title: string; links: Item[] }[] = [
   {
@@ -29,6 +29,7 @@ const COLUMNS: { title: string; links: Item[] }[] = [
   {
     title: "Read",
     links: [
+      { label: "Learn robotics", to: "/learn" },
       { label: "Blog", href: "https://www.atumx.in/blog" },
       { label: "Free robot simulator", href: "https://www.atumx.in/blog/free-robot-simulator-with-real-physics-constructa" },
       {

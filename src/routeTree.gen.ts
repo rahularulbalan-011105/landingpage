@@ -22,6 +22,8 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TutorialsRouteImport } from './routes/tutorials'
 import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as LearnIndexRouteImport } from './routes/learn.index'
+import { Route as LearnSlugRouteImport } from './routes/learn.$slug'
 import { Route as ProjectIdRouteImport } from './routes/project.$id'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 
@@ -90,6 +92,16 @@ const UpdatesRoute = UpdatesRouteImport.update({
   path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnIndexRoute = LearnIndexRouteImport.update({
+  id: '/learn/',
+  path: '/learn/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnSlugRoute = LearnSlugRouteImport.update({
+  id: '/learn/$slug',
+  path: '/learn/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectIdRoute = ProjectIdRouteImport.update({
   id: '/project/$id',
   path: '/project/$id',
@@ -115,8 +127,10 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/updates': typeof UpdatesRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/project/$id': typeof ProjectIdRoute
   '/share/$token': typeof ShareTokenRoute
+  '/learn/': typeof LearnIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,8 +146,10 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/updates': typeof UpdatesRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/project/$id': typeof ProjectIdRoute
   '/share/$token': typeof ShareTokenRoute
+  '/learn': typeof LearnIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,8 +166,10 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorials': typeof TutorialsRoute
   '/updates': typeof UpdatesRoute
+  '/learn/$slug': typeof LearnSlugRoute
   '/project/$id': typeof ProjectIdRoute
   '/share/$token': typeof ShareTokenRoute
+  '/learn/': typeof LearnIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,8 +187,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tutorials'
     | '/updates'
+    | '/learn/$slug'
     | '/project/$id'
     | '/share/$token'
+    | '/learn/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,8 +206,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tutorials'
     | '/updates'
+    | '/learn/$slug'
     | '/project/$id'
     | '/share/$token'
+    | '/learn'
   id:
     | '__root__'
     | '/'
@@ -203,8 +225,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/tutorials'
     | '/updates'
+    | '/learn/$slug'
     | '/project/$id'
     | '/share/$token'
+    | '/learn/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,8 +245,10 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TutorialsRoute: typeof TutorialsRoute
   UpdatesRoute: typeof UpdatesRoute
+  LearnSlugRoute: typeof LearnSlugRoute
   ProjectIdRoute: typeof ProjectIdRoute
   ShareTokenRoute: typeof ShareTokenRoute
+  LearnIndexRoute: typeof LearnIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -318,6 +344,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/': {
+      id: '/learn/'
+      path: '/learn'
+      fullPath: '/learn/'
+      preLoaderRoute: typeof LearnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn/$slug': {
+      id: '/learn/$slug'
+      path: '/learn/$slug'
+      fullPath: '/learn/$slug'
+      preLoaderRoute: typeof LearnSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/project/$id': {
       id: '/project/$id'
       path: '/project/$id'
@@ -349,8 +389,10 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TutorialsRoute: TutorialsRoute,
   UpdatesRoute: UpdatesRoute,
+  LearnSlugRoute: LearnSlugRoute,
   ProjectIdRoute: ProjectIdRoute,
   ShareTokenRoute: ShareTokenRoute,
+  LearnIndexRoute: LearnIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

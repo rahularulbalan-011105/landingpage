@@ -11,6 +11,7 @@ const TABS = [
   { id: "robots", to: "/dashboard", label: "My robots" },
   { id: "community", to: "/community", label: "Community" },
   { id: "tutorials", to: "/tutorials", label: "Tutorials" },
+  { id: "learn", to: "/learn", label: "Learn" },
   { id: "updates", to: "/updates", label: "What's new" },
 ] as const;
 
@@ -29,8 +30,8 @@ export function useNewRobot() {
 }
 
 /**
- * The one floating navbar for My robots, Community, Tutorials and What's new.
- * The last three are public, so signed out it offers Log in / Sign up on the right.
+ * The one floating navbar for My robots, Community, Tutorials, Learn and What's new.
+ * All but the first are public, so signed out it offers Log in / Sign up on the right.
  */
 export function WorkshopBar({ active }: { active: (typeof TABS)[number]["id"] }) {
   const { user, loading } = useAuth();
