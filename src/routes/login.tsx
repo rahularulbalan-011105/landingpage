@@ -7,9 +7,10 @@ import { Spinner } from "@/components/ui/loaders";
 import { Field, PasswordInput } from "./signup";
 import { useAuth } from "@/lib/auth";
 import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
+import { NOINDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
-  head: () => ({ meta: [{ title: "Log in | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Log in | Constructa" }, NOINDEX] }),
   validateSearch: (search: Record<string, unknown>): { redirect?: string; next?: string } => ({
     // `next`: an editor page to go back to afterwards (see editorReturn).
     next: typeof search.next === "string" ? search.next : undefined,

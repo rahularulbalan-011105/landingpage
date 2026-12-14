@@ -1,0 +1,6 @@
+# /dashboard is NOT blocked here on purpose: it carries a noindex tag, and
+# Google can only see that tag if it is allowed to open the page.
+User-agent: *
+Allow: /
+
+Sitemap: https://constructa-page.atumx.in/sitemap.xml

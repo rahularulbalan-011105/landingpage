@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/loaders";
 import { Field, PasswordInput } from "./signup";
 import { useAuth } from "@/lib/auth";
+import { NOINDEX } from "@/lib/seo";
 
 /**
  * Step 2 of a password reset. Two ways in, one form:
@@ -22,7 +23,7 @@ import { useAuth } from "@/lib/auth";
  * dashboard. The link template lives in supabase/email-templates/reset-password.html.
  */
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Set a new password | Constructa" }] }),
+  head: () => ({ meta: [{ title: "Set a new password | Constructa" }, NOINDEX] }),
   validateSearch: (search: Record<string, unknown>): { token_hash?: string; type?: string; email?: string } => ({
     token_hash: typeof search.token_hash === "string" ? search.token_hash : undefined,
     type: typeof search.type === "string" ? search.type : undefined,

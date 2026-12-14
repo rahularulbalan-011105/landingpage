@@ -4,6 +4,7 @@ import { Play, Youtube } from "lucide-react";
 import { WorkshopBar } from "@/components/dashboard2/WorkshopBar";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import tutorials from "@/data/tutorials.json";
+import { publicPageHead } from "@/lib/seo";
 
 type Tutorial = { id: string; title: string; level?: string };
 
@@ -14,12 +15,12 @@ type Tutorial = { id: string; title: string; level?: string };
  * through the privacy-enhanced embed, so everything stays client-side.
  */
 export const Route = createFileRoute("/tutorials")({
-  head: () => ({
-    meta: [
-      { title: "Tutorials | Constructa" },
-      { name: "description", content: "Video tutorials for building robots with Constructa." },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/tutorials",
+      title: "Tutorials | Constructa",
+      description: "Video tutorials for building robots with Constructa.",
+    }),
   component: TutorialsPage,
 });
 

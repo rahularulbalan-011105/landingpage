@@ -102,16 +102,22 @@ export async function unpublishFromCommunity(id: string): Promise<Project> {
   return updateProject(id, { is_public: false });
 }
 
+/** Only what the list shows: these rows are also written into the page's server HTML. */
+export type CommunityBuild = Pick<
+  Project,
+  "id" | "user_id" | "title" | "author_name" | "likes_count" | "published_at"
+>;
+
 /** Every published project — most-liked first, then newest. RLS lets anyone read these. */
-export async function listCommunity(): Promise<Project[]> {
+export async function listCommunity(): Promise<CommunityBuild[]> {
   const { data, error } = await supabase
     .from("projects")
-    .select(LIST_COLS)
+    .select("id,user_id,title,author_name,likes_count,published_at")
     .eq("is_public", true)
     .order("likes_count", { ascending: false })
     .order("published_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []) as unknown as Project[];
+  return data ?? [];
 }
 
 /** The set of project ids the current user has liked (for the filled-heart state). */

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import logo from "@/assets/constructa-logo.webp";
+import { GA4_ID } from "@/lib/google-ads";
+import { publicPageHead } from "@/lib/seo";
 
 /**
  * Privacy policy: public, linked from the footer and from the Google Auth
@@ -10,19 +12,16 @@ import logo from "@/assets/constructa-logo.webp";
  * changes, update the matching section and the "Last updated" date.
  * The wording must be reviewed by the company before relying on it legally.
  */
-const UPDATED = "11 November 2026";
+const UPDATED = "14 December 2026";
 const CONTACT = "constructaofficial@gmail.com";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({
-    meta: [
-      { title: "Privacy Policy | Constructa" },
-      {
-        name: "description",
-        content: "How Constructa by AtumX collects, uses and protects your information.",
-      },
-    ],
-  }),
+  head: () =>
+    publicPageHead({
+      path: "/privacy",
+      title: "Privacy Policy | Constructa",
+      description: "How Constructa by AtumX collects, uses and protects your information.",
+    }),
   component: PrivacyPage,
 });
 
@@ -87,6 +86,12 @@ function PrivacyPage() {
               <b>Advertising measurement</b>: we use the Google Ads tag to measure whether our ads lead to
               sign-ups. Google may set cookies for this.
             </li>
+            {GA4_ID && (
+              <li>
+                <b>Google Analytics</b>: we use Google Analytics to count visits and see which pages are used.
+                Google sets cookies for this and receives your device and browser details and approximate location.
+              </li>
+            )}
           </List>
         </Section>
 

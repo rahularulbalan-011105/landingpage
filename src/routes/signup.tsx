@@ -8,9 +8,15 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/loaders";
 import { useAuth } from "@/lib/auth";
 import { returnToEditor, safeEditorNext } from "@/lib/editorReturn";
+import { publicPageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/signup")({
-  head: () => ({ meta: [{ title: "Create your account | Constructa" }] }),
+  head: () =>
+    publicPageHead({
+      path: "/signup",
+      title: "Create your account | Constructa",
+      description: "Create a free Constructa account to save your robots and build, wire, code and simulate them in your browser.",
+    }),
   // Same shape as /login: the community page sends people here when an action
   // needs an account, and expects them back where they were. `reuse` carries
   // the build they were trying to copy so the copy completes on arrival.
