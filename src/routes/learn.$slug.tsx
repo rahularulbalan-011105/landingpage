@@ -5,17 +5,28 @@ import { Footer } from "@/components/landing/Footer";
 import { TrialLink } from "@/components/landing/TrialLink";
 import { ARTICLES, articleDate, readingMinutes, type Article, type Block } from "@/data/learn";
 import { formatUpdateDate } from "@/data/updates";
+import { Markdown } from "@/components/learn/Markdown";
 import { SITE_URL, publicPageHead } from "@/lib/seo";
+import { getSeoPage, type SeoPage } from "@/lib/seo-pages";
 
-/** /learn/<slug>: one article from src/data/learn.ts. An unknown slug is a 404. */
+/**
+ * /learn/<slug>: an article from src/data/learn.ts, or else a page the SEO system published
+ * (src/lib/seo-pages.ts). Anything else is a real 404.
+ */
+type LearnData = { article: Article | null; seo: SeoPage | null };
+
 export const Route = createFileRoute("/learn/$slug")({
-  loader: ({ params }): Article => {
-    const article = ARTICLES.find((a) => a.slug === params.slug);
-    if (!article) throw notFound();
-    return article;
+  loader: async ({ params }): Promise<LearnData> => {
+    const article = ARTICLES.find((a) => a.slug === params.slug) ?? null;
+    if (article) return { article, seo: null };
+    const seo = await getSeoPage({ data: params.slug });
+    if (!seo) throw notFound();
+    return { article: null, seo };
   },
-  head: ({ loaderData: a }) => {
-    if (!a) return {};
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    if (loaderData.seo) return seoHead(loaderData.seo);
+    const a = loaderData.article!;
     const page = publicPageHead({
       path: `/learn/${a.slug}`,
       title: `${a.title} | Constructa`,
@@ -43,8 +54,77 @@ export const Route = createFileRoute("/learn/$slug")({
       ],
     };
   },
-  component: ArticlePage,
+  component: LearnRoute,
 });
+
+function seoHead(p: SeoPage) {
+  const page = publicPageHead({
+    path: `/learn/${p.slug}`,
+    title: p.title,
+    description: p.meta_description,
+  });
+  return {
+    ...page,
+    meta: [...page.meta, { property: "og:type", content: "article" }],
+    scripts: p.schema_jsonld.map((item) => ({ type: "application/ld+json", children: item })),
+  };
+}
+
+function LearnRoute() {
+  const { article, seo } = Route.useLoaderData();
+  return seo ? <SeoArticlePage p={seo} /> : <ArticlePage a={article!} />;
+}
+
+function SeoArticlePage({ p }: { p: SeoPage }) {
+  // The page title is the h1; drop the same heading if the text starts with it.
+  const body = p.body_md.replace(/^\s*#\s+.*\n/, "");
+  const updated = p.updated_at.slice(0, 10);
+  return (
+    <div className="min-h-[100dvh] bg-white font-ui text-wb-ink">
+      <div lang="en">
+        <WorkshopBar active="learn" />
+        <main className="mx-auto max-w-[760px] px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
+          <article>
+            <Link
+              to="/learn"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-wb-ink-2 hover:text-wb-ink"
+            >
+              <ArrowLeft className="h-4 w-4" /> All guides
+            </Link>
+            <h1
+              className="mt-8 font-brand font-bold"
+              style={{
+                fontSize: "clamp(30px, 4.4vw, 46px)",
+                lineHeight: 1.1,
+                letterSpacing: "-0.04em",
+                textWrap: "balance",
+              }}
+            >
+              {p.title}
+            </h1>
+            <p className="mt-4 text-[13.5px] text-wb-ink-3">
+              By AtumX · <time dateTime={updated}>{formatUpdateDate(updated)}</time>
+            </p>
+            <Markdown source={body} />
+          </article>
+          <aside className="mt-14 rounded-[18px] bg-wb-bench p-6 text-center sm:p-9">
+            <p className="font-brand text-[24px] font-bold" style={{ letterSpacing: "-0.03em" }}>
+              Try it in your browser
+            </p>
+            <p className="mx-auto mt-2 max-w-[30em] text-[15.5px] leading-relaxed text-wb-ink-2">
+              Build, wire, code and run a robot in Constructa. It's free to try on a laptop or
+              desktop computer.
+            </p>
+            <TrialLink className="wb-btn wb-btn-primary mt-5 inline-flex h-11 px-6 text-[15px]">
+              Try it free
+            </TrialLink>
+          </aside>
+        </main>
+      </div>
+      <Footer />
+    </div>
+  );
+}
 
 const anchor = (heading: string) =>
   heading
@@ -52,8 +132,7 @@ const anchor = (heading: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-function ArticlePage() {
-  const a = Route.useLoaderData();
+function ArticlePage({ a }: { a: Article }) {
   const more = ARTICLES.filter((x) => x.slug !== a.slug).slice(0, 3);
   return (
     <div className="min-h-[100dvh] bg-white font-ui text-wb-ink">
