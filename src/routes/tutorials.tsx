@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Play, Youtube } from "lucide-react";
 import { WorkshopBar } from "@/components/dashboard2/WorkshopBar";
@@ -6,11 +6,21 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import tutorials from "@/data/tutorials.json";
 import { publicPageHead } from "@/lib/seo";
 
-type Tutorial = { id: string; title: string; level?: string };
+type Tutorial = {
+  id: string;
+  title: string;
+  level?: string;
+  description: string;
+  /** Text of the link to the home page. */
+  cta: string;
+  /** The /learn guide on the same topic, when there is one. */
+  guide?: { slug: string; title: string };
+};
 
 /**
  * Video tutorials — public, like the community page. The list is hardcoded in
- * src/data/tutorials.json; to add a video, append its YouTube id and title there.
+ * src/data/tutorials.json; to add a video, append its YouTube id, title,
+ * description and cta there (plus a guide, if /learn has one on the topic).
  * Thumbnails come straight from YouTube's image CDN and videos play in a modal
  * through the privacy-enhanced embed, so everything stays client-side.
  */
@@ -47,40 +57,65 @@ function TutorialsPage() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-wb-ink-2 hover:text-wb-ink"
           >
-            <Youtube className="h-4 w-4 text-[#FF0000]" /> YouTube channel
+            <Youtube className="h-4 w-4 text-[#FF0000]" /> More on YouTube
           </a>
         </div>
 
+        <p className="mt-3 max-w-[640px] text-[15px] leading-relaxed text-wb-ink-2">
+          Watch real robots being built in Constructa, from the first 3D part to a working simulation. Pick a video,
+          follow along in your browser and make the robot your own.
+        </p>
+
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           {videos.map((v) => (
-            <button
+            <article
               key={v.id}
-              type="button"
-              onClick={() => setPlaying(v)}
-              className="group overflow-hidden rounded-[14px] border border-wb-line bg-white text-left transition-shadow hover:shadow-[0_18px_40px_-22px_rgba(28,36,33,0.45)]"
+              className="flex flex-col overflow-hidden rounded-[14px] border border-wb-line bg-white transition-shadow hover:shadow-[0_18px_40px_-22px_rgba(28,36,33,0.45)]"
             >
-              <span className="relative block aspect-video bg-wb-bench">
-                <img
-                  src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-wb-orange text-white shadow-lg transition-transform group-hover:scale-110">
-                    <Play className="ml-0.5 h-6 w-6" fill="currentColor" />
+              <button
+                type="button"
+                onClick={() => setPlaying(v)}
+                aria-label={`Play video: ${v.title}`}
+                className="group block w-full"
+              >
+                <span className="relative block aspect-video bg-wb-bench">
+                  <img
+                    src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/20">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-wb-orange text-white shadow-lg transition-transform group-hover:scale-110">
+                      <Play className="ml-0.5 h-6 w-6" fill="currentColor" />
+                    </span>
                   </span>
                 </span>
-              </span>
-              <span className="block p-4">
+              </button>
+              <div className="flex flex-1 flex-col items-start p-4">
                 {v.level && (
                   <span className="mb-1.5 inline-block rounded-full bg-wb-bench px-2 py-0.5 text-[11.5px] font-semibold text-wb-ink-2">
                     {v.level}
                   </span>
                 )}
-                <span className="block text-[15px] font-semibold leading-snug text-wb-ink">{v.title}</span>
-              </span>
-            </button>
+                <h2 className="text-[15px] font-semibold leading-snug text-wb-ink">{v.title}</h2>
+                <p className="mt-2 text-[14px] leading-relaxed text-wb-ink-2">{v.description}</p>
+                <div className="mt-auto flex flex-col items-start gap-1.5 pt-3 text-[14px] font-semibold">
+                  {v.guide && (
+                    <Link
+                      to="/learn/$slug"
+                      params={{ slug: v.guide.slug }}
+                      className="text-wb-ink underline underline-offset-4 hover:text-wb-orange"
+                    >
+                      Read the guide: {v.guide.title}
+                    </Link>
+                  )}
+                  <Link to="/" className="text-wb-ink underline underline-offset-4 hover:text-wb-orange">
+                    {v.cta}
+                  </Link>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </main>

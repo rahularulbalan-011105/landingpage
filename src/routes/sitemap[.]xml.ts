@@ -24,7 +24,7 @@ async function publicPages(): Promise<{ path: string; lastmod?: string }[]> {
   const seo = (await fetchSeoPages()).filter((p) => !ARTICLES.some((a) => a.slug === p.slug));
   return [
     { path: "/", lastmod: "2026-12-14" },
-    { path: "/tutorials", lastmod: "2026-12-14" },
+    { path: "/tutorials", lastmod: "2026-12-21" },
     {
       path: "/community",
       lastmod: newest(builds.flatMap((b) => (b.published_at ? [day(b.published_at)] : []))),
