@@ -55,8 +55,10 @@ export function Nav() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {loading ? null : user ? (
+        {/* Invisible, not absent, until we know who is here: the server HTML keeps the Log in link,
+            and signed-in visitors don't see it flash. */}
+        <div className={["flex items-center gap-1 sm:gap-3", loading ? "invisible" : ""].join(" ")}>
+          {user ? (
             <Link to="/dashboard" className="wb-btn wb-btn-primary h-11 px-5 text-[15px]">
               My robots
             </Link>
@@ -67,14 +69,14 @@ export function Nav() {
               {!hasAccount && (
                 <Link
                   to="/login"
-                  className="hidden whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink sm:inline-flex"
+                  className="whitespace-nowrap rounded-full px-2 py-2 text-[14px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink sm:px-3 sm:text-[15px]"
                 >
                   Log in
                 </Link>
               )}
               <Link
                 to={hasAccount ? "/login" : "/signup"}
-                className="whitespace-nowrap rounded-full px-3 py-2 text-[15px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink"
+                className="whitespace-nowrap rounded-full px-2 py-2 text-[14px] font-semibold text-wb-ink-2 transition-colors hover:text-wb-ink sm:px-3 sm:text-[15px]"
               >
                 {hasAccount ? "Log in" : "Sign up"}
               </Link>
