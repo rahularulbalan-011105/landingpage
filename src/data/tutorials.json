@@ -4,17 +4,42 @@
     {
       "id": "cxg7tS3il8M",
       "title": "How to Use Constructa | Complete Tutorial for Beginners",
-      "level": "Beginner"
+      "level": "Beginner",
+      "description": "Learn how to use Constructa, a browser-based robot simulator for beginners. Create 3D robot parts, add motors, servos, ultrasonic and IR sensors, and wire them to an Arduino. Then code in blocks or C++ and watch your robot run in the simulator.",
+      "cta": "Try it free",
+      "guide": {
+        "slug": "simulate-a-robot-in-your-browser",
+        "title": "How to simulate a robot in your browser"
+      }
     },
     {
       "id": "pX653S4_bDY",
       "title": "Build a Robot From Scratch in 10 Minutes, Right in Your Browser | SimpleBot Tutorial",
-      "level": "Project"
+      "level": "Project",
+      "description": "Build your first robot from scratch in your browser, with no kit and no install. Design the SimpleBot body in 3D, wire an Arduino Uno, ultrasonic sensor, IR sensors and BO motors, and write the Arduino C++ code. At the end, your robot drives in a physics simulation.",
+      "cta": "Try it free",
+      "guide": {
+        "slug": "ultrasonic-sensor-arduino-distance",
+        "title": "Measure distance with an ultrasonic sensor and Arduino"
+      }
     },
     {
       "id": "spNYy50fYoM",
       "title": "Constructa Tutorial: Design, Wire, Code and Simulate a Robot in Your Browser",
-      "level": "Project"
+      "level": "Project",
+      "description": "Design, wire, code and simulate a robot online in one place. This Constructa tutorial covers shaping the body with holes and cuts, adding motors, wheels and electronics, and programming with blocks or C++. You finish by testing your robot on a field in the simulator.",
+      "cta": "Try it free",
+      "guide": {
+        "slug": "simulate-a-robot-in-your-browser",
+        "title": "How to simulate a robot in your browser"
+      }
+    },
+    {
+      "id": "L35SDcmJxk8",
+      "title": "How to Build a Robot Arm in Constructa | built in Browser",
+      "level": "Project",
+      "description": "Learn how to build an Arduino robot arm in your browser with Constructa, a free-to-try robot simulator. Follow the steps to design the arm in 3D, add servo motors, wire them to an Arduino and code the movements. A good first robot arm project for students, teachers and beginners.",
+      "cta": "Try it"
     }
   ]
 }
